@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+/* Fonts are self-hosted via @fontsource so the build never needs network access */
+@import "@fontsource-variable/unbounded";
+@import "@fontsource-variable/schibsted-grotesk";
+@import "@fontsource-variable/martian-mono";
+
+/* ---------- Sabzi Dash · "Night Market" theme ---------- */
+@theme {
+  /* Palette */
+  --color-mist: #eef5e6; /* page background */
+  --color-ink: #1e1530; /* text + borders */
+  --color-beet: #d81e5b; /* primary */
+  --color-mango: #ffb020; /* price tags, accents */
+  --color-pista: #8bd450; /* fresh / success */
+  --color-berry: #4440d8; /* links, focus */
+  --color-chilli: #c9300a; /* errors */
+  --color-milk: #ffffff; /* card surface */
+  --color-muted: #4a4160; /* secondary text */
+
+  /* Soft tints used behind product art */
+  --color-beet-tint: #ffd9e3;
+  --color-pista-tint: #ddf2c6;
+  --color-mango-tint: #ffe9b8;
+  --color-berry-tint: #dad9fa;
+
+  /* Typography */
+  --font-display: "Unbounded Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Martian Mono Variable", ui-monospace, monospace;
+
+  /* Hard "sticker" shadows */
+  --shadow-sticker: 4px 4px 0 var(--color-ink);
+  --shadow-sticker-sm: 3px 3px 0 var(--color-ink);
+  --shadow-sticker-press: 1px 1px 0 var(--color-ink);
+}
+
+html {
+  background: var(--color-mist);
+}
+
+body {
+  background: var(--color-mist);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-berry);
+  outline-offset: 3px;
+}
+
+/* ---------- Reusable sticker-style building blocks ---------- */
+@layer components {
+  .sticker-card {
+    background: var(--color-milk);
+    border: 2px solid var(--color-ink);
+    border-radius: 1.25rem;
+    box-shadow: var(--shadow-sticker);
+  }
+
+  .sticker-input {
+    min-height: 44px;
+    width: 100%;
+    background: var(--color-milk);
+    color: var(--color-ink);
+    border: 2px solid var(--color-ink);
+    border-radius: 0.75rem;
+    padding: 0 0.875rem;
+    font-size: 1rem;
+  }
+}
