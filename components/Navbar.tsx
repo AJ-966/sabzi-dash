@@ -6,15 +6,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
+import { useCart } from "./CartProvider";
 
 interface NavLink {
   href: string;
   label: string;
-}
-
-interface NavbarProps {
-  /** Number of items in the cart. Wired to the cart state in a later step. */
-  cartCount?: number;
 }
 
 const links: NavLink[] = [
@@ -23,9 +19,10 @@ const links: NavLink[] = [
   { href: "/about", label: "About" },
 ];
 
-export default function Navbar({ cartCount = 0 }: NavbarProps) {
+export default function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const { totalItems } = useCart();
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -71,7 +68,7 @@ export default function Navbar({ cartCount = 0 }: NavbarProps) {
           >
             Cart
             <span className="rounded-full bg-ink px-2 py-0.5 font-mono text-xs text-mango">
-              {cartCount}
+              {totalItems}
             </span>
           </Link>
 
