@@ -4,19 +4,20 @@
 
 | | |
 |---|---|
-| Group number | `<G__>` |
-| Topic | #4 Grocery delivery |
-| Member A | `Aqsa Noor Amin`, `24I-2010` |
-| Member B | `Amani Jumaloom`, `24I-2137` |
-| Repository | `<GitHub/GitLab link>` |
-| Video | `<Google Drive / YouTube link>` |
-| Vercel (bonus) | `<live link, if deployed>` |
+| Group number | |
+| Topic | Online grocery shopping delivery store |
+| Member A | Amani Jumalom, 24i-2137 |
+| Member B | Aqsa Noor Amin, 24i-2010 |
+| Repository | [AJ-966/sabzi-dash](https://github.com/AJ-966/sabzi-dash) |
+| Video | |
 
 ## About the app
 
 Sabzi Dash is a grocery delivery storefront for Pakistani cities, with prices in PKR. Shoppers browse fresh produce, dairy, bakery, meat and pantry items by aisle, search, filter and sort the catalogue, and view details for each product. All data is mock data kept in the project, with no backend or database.
 
 The name comes from *sabzi* (vegetables) and *mandi* (the wholesale market where the day's freshest produce arrives).
+
+The cart supports quantity controls and checkout validation. Cart contents are held in client-side memory and reset when the page is refreshed.
 
 ## How to run
 
@@ -38,8 +39,8 @@ Built with Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS v4. Fo
 | `/shop/[id]` | Product detail, quantity picker, related products. Unknown id gives 404 | Dynamic, Server |
 | `/categories/[slug]` | Products in one aisle. Unknown slug gives 404 | Dynamic, Server |
 | `/about` | Story, values, delivery zones, FAQ | Server |
-| `/cart` | `<Member B to add>` | |
-| `/checkout` | `<Member B to add>` | |
+| `/cart` | Cart items, quantity controls, delivery and total summary | Server page + Client `CartView` |
+| `/checkout` | Delivery form, order summary and order confirmation | Server page + Client `CheckoutView` |
 | not-found | Custom 404 page | Server |
 
 `loading.tsx` exists for `/shop` and `/shop/[id]`. Every page exports `metadata` (title and description).
@@ -61,15 +62,14 @@ types/          Shared TypeScript types
 - `Navbar` is a Client Component: it needs `useState` for the mobile menu and `usePathname` for the active link.
 - `ShopBrowser` is a Client Component: search text, category, stock filter and sort order are state that changes on every interaction.
 - `QuantityStepper` and `AddToCart` are Client Components: they hold the chosen quantity and handle button clicks.
-- `<Member B to add: CartProvider, CheckoutForm and why each is a Client Component>`
+- `CartProvider`, `CartView` and `CartItemRow` are Client Components for in-memory cart state and interactive quantity controls.
+- `CheckoutView`, `CheckoutForm` and `Modal` are Client Components for controlled validation, order submission and accessible confirmation.
 
 ## Contribution table
 
-| Member | Pages | Components | Other |
-|---|---|---|---|
-| A: `<Name>` | Home, About, Shop, Product detail, Category pages, 404 | Navbar, Footer, Button, Badge, Marquee, CategoryChip, ProductCard, SearchBar, SortSelect, QuantityStepper, ShopBrowser, AddToCart | Project setup, Night Market theme and fonts, mock data and types, product illustrations, root layout, `loading.tsx` files |
-| B: `<Name>` | `<Cart, Checkout>` | `<CartProvider, CartItemRow, CartSummary, FormField, CheckoutForm, Modal>` | `<Cart state, form validation, final README polish>` |
+| Member | Git history | Contributions |
+|---|---|---|
+| A: Amani Jumalom (24i-2137) | Initial setup, shared storefront components, catalogue and shop features, README updates (authored as `AJ`) | Project setup, Night Market theme, mock data and types, product illustrations, home/about/shop/product/category pages, shared components and layout |
+| B: Aqsa Noor Amin (24i-2010) | Team details, cart feature and checkout feature (authored as `Aqsa Noor` / `aqsa-y`) | Cart state and page, navbar count, checkout validation and confirmation, responsive polish and final README |
 
 ## AI tools used
-
-- Claude (Anthropic): used for project planning, theme design, and generating code and product illustrations, which the members reviewed and can explain. `<Member B: add any tools you used>`

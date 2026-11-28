@@ -49,7 +49,7 @@ export default function Home() {
       />
 
       {/* Hero */}
-      <section className="flex flex-col items-center gap-10 md:flex-row">
+      <section className="flex flex-col items-center gap-10 lg:flex-row">
         <div className="flex flex-1 flex-col items-start gap-5">
           <Badge tone="pista" mono className="py-1.5">
             LAHORE · KARACHI · ISLAMABAD
@@ -78,7 +78,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="relative w-full max-w-sm shrink-0 md:max-w-md">
+        <div className="relative w-full max-w-sm shrink-0 lg:max-w-md">
           <Image
             src="/hero-basket.svg"
             alt="A basket of apples, oranges and leafy greens"

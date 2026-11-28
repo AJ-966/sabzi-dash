@@ -66,10 +66,19 @@ export default function CheckoutForm({ onOrderPlaced }: CheckoutFormProps) {
 
   function updateField(field: keyof CheckoutValues, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
+    if (field !== "deliveryNotes" && field !== "paymentMethod") {
+      setErrors((current) => {
+        if (!current[field]) return current;
+        return {
+          ...current,
+          [field]: validateField(field, value.trim()),
+        };
+      });
+    }
   }
 
-  function handleBlur(field: CheckoutField) {
-    const value = values[field].trim();
+  function handleBlur(field: CheckoutField, currentValue: string) {
+    const value = currentValue.trim();
     setValues((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({
       ...current,
@@ -81,13 +90,14 @@ export default function CheckoutForm({ onOrderPlaced }: CheckoutFormProps) {
     event.preventDefault();
     if (orderNumberRef.current) return;
 
+    const formData = new FormData(event.currentTarget);
     const trimmedValues = {
-      ...values,
-      name: values.name.trim(),
-      phone: values.phone.trim(),
-      address: values.address.trim(),
-      city: values.city.trim(),
-      deliveryNotes: values.deliveryNotes.trim(),
+      name: formData.get("name")?.toString().trim() ?? "",
+      phone: formData.get("phone")?.toString().trim() ?? "",
+      address: formData.get("address")?.toString().trim() ?? "",
+      city: formData.get("city")?.toString().trim() ?? "",
+      deliveryNotes: formData.get("deliveryNotes")?.toString().trim() ?? "",
+      paymentMethod: values.paymentMethod,
     };
     setValues(trimmedValues);
 
@@ -131,16 +141,18 @@ export default function CheckoutForm({ onOrderPlaced }: CheckoutFormProps) {
         <FormField
           id="name"
           label="Full name"
+          name="name"
           autoComplete="name"
           required
           value={values.name}
           error={errors.name}
           onChange={(event) => updateField("name", event.target.value)}
-          onBlur={() => handleBlur("name")}
+          onBlur={(event) => handleBlur("name", event.currentTarget.value)}
         />
         <FormField
           id="phone"
           label="Mobile number"
+          name="phone"
           type="tel"
           inputMode="tel"
           autoComplete="tel"
@@ -149,27 +161,29 @@ export default function CheckoutForm({ onOrderPlaced }: CheckoutFormProps) {
           value={values.phone}
           error={errors.phone}
           onChange={(event) => updateField("phone", event.target.value)}
-          onBlur={() => handleBlur("phone")}
+          onBlur={(event) => handleBlur("phone", event.currentTarget.value)}
         />
         <FormField
           id="address"
           label="Delivery address"
+          name="address"
           autoComplete="street-address"
           required
           value={values.address}
           error={errors.address}
           onChange={(event) => updateField("address", event.target.value)}
-          onBlur={() => handleBlur("address")}
+          onBlur={(event) => handleBlur("address", event.currentTarget.value)}
         />
         <FormField
           as="select"
           id="city"
           label="City"
+          name="city"
           required
           value={values.city}
           error={errors.city}
           onChange={(event) => updateField("city", event.target.value)}
-          onBlur={() => handleBlur("city")}
+          onBlur={(event) => handleBlur("city", event.currentTarget.value)}
         >
           <option value="">Select a city</option>
           <option value="Lahore">Lahore</option>
@@ -180,6 +194,7 @@ export default function CheckoutForm({ onOrderPlaced }: CheckoutFormProps) {
           as="textarea"
           id="deliveryNotes"
           label="Delivery notes (optional)"
+          name="deliveryNotes"
           rows={3}
           value={values.deliveryNotes}
           onChange={(event) => updateField("deliveryNotes", event.target.value)}
@@ -188,6 +203,7 @@ export default function CheckoutForm({ onOrderPlaced }: CheckoutFormProps) {
           as="select"
           id="paymentMethod"
           label="Payment method"
+          name="paymentMethod"
           value={values.paymentMethod}
           onChange={(event) =>
             updateField(
