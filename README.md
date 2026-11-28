@@ -6,8 +6,8 @@
 |---|---|
 | Group number | `<G__>` |
 | Topic | #4 Grocery delivery |
-| Member A | `<Name>`, `<Roll no.>` |
-| Member B | `<Name>`, `<Roll no.>` |
+| Member A | `Aqsa Noor Amin`, `24I-2010` |
+| Member B | `Amani Jumaloom`, `24I-2137` |
 | Repository | `<GitHub/GitLab link>` |
 | Video | `<Google Drive / YouTube link>` |
 | Vercel (bonus) | `<live link, if deployed>` |
