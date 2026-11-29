@@ -9,6 +9,7 @@
 | Member A | Amani Jumalom, 24i-2137 |
 | Member B | Aqsa Noor Amin, 24i-2010 |
 | Repository | [AJ-966/sabzi-dash](https://github.com/AJ-966/sabzi-dash) |
+| Deployment | [sabzi-dash.vercel.app](https://sabzi-dash.vercel.app/) | 
 | Video | |
 
 ## About the app
