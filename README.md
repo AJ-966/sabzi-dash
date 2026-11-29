@@ -10,7 +10,6 @@
 | Member B | Aqsa Noor Amin, 24i-2010 |
 | Repository | [AJ-966/sabzi-dash](https://github.com/AJ-966/sabzi-dash) |
 | Deployment | [sabzi-dash.vercel.app](https://sabzi-dash.vercel.app/) | 
-| Video | |
 
 ## About the app
 
@@ -25,8 +24,6 @@ The cart supports quantity controls and checkout validation. Cart contents are h
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-npm run build    # production build
-npm run lint     # ESLint
 ```
 
 Built with Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS v4. Fonts (Unbounded, Schibsted Grotesk, Martian Mono) are self-hosted through `@fontsource`, so no network access is needed at build time.
@@ -74,3 +71,5 @@ types/          Shared TypeScript types
 | B: Aqsa Noor Amin (24i-2010) | Team details, cart feature and checkout feature (authored as `Aqsa Noor` / `aqsa-y`) | Cart state and page, navbar count, checkout validation and confirmation, responsive polish and final README |
 
 ## AI tools used
+- Claude (Anthropic)
+- Copilot
