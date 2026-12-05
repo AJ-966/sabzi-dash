@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Badge from "@/components/Badge";
-import OrderStatusForm from "@/components/admin/OrderStatusForm";
 import { formatPrice } from "@/lib/format";
 import { requireAdmin } from "@/lib/authz";
 import { getAdminOrder } from "@/lib/services/orders";
@@ -112,10 +111,6 @@ export default async function AdminOrderDetailPage({
         </section>
       </div>
 
-      <section className="sticker-card flex flex-col gap-4 p-5">
-        <h2 className="font-display text-xl font-bold">Update order status</h2>
-        <OrderStatusForm orderId={order.id} currentStatus={order.status} />
-      </section>
     </main>
   );
 }

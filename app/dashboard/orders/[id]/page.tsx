@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import Badge from "@/components/Badge";
 import CancelOrderButton from "@/components/CancelOrderButton";
 import { formatPrice } from "@/lib/format";
-import { requireUser } from "@/lib/authz";
+import { requireCustomer } from "@/lib/authz";
 import { getCustomerOrder } from "@/lib/services/orders";
 import { objectIdSchema, placedQuerySchema } from "@/lib/validators";
 
@@ -27,7 +27,7 @@ export default async function OrderDetailPage({
   params,
   searchParams,
 }: PageProps<"/dashboard/orders/[id]">) {
-  const session = await requireUser("/dashboard/orders");
+  const session = await requireCustomer("/dashboard/orders");
   const { id } = await params;
   const validId = objectIdSchema.safeParse(id);
   if (!validId.success) notFound();

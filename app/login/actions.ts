@@ -55,5 +55,11 @@ export async function loginAction(
   if (callbackUrl) redirect(callbackUrl);
 
   const session = await auth();
-  redirect(session?.user.role === "ADMIN" ? "/admin" : "/dashboard");
+  redirect(
+    session?.user.role === "ADMIN"
+      ? "/admin"
+      : session?.user.role === "RIDER"
+        ? "/rider"
+        : "/dashboard",
+  );
 }

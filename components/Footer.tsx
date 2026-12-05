@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { categories } from "@/lib/categories";
+import { getSession } from "@/lib/authz";
 
 const companyLinks = [
   { href: "/about", label: "About us" },
@@ -7,7 +8,10 @@ const companyLinks = [
   { href: "/cart", label: "Your cart" },
 ];
 
-export default function Footer() {
+export default async function Footer() {
+  const session = await getSession();
+  if (session?.user.role === "RIDER") return null;
+
   return (
     <footer className="mt-16 border-t-2 border-ink bg-ink text-mist">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 sm:grid-cols-2 lg:grid-cols-4">

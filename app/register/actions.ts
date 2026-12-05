@@ -46,12 +46,13 @@ export async function registerAction(
 
   const { name, email, phone, password } = parsed.data;
   try {
-    const [existingCustomer, existingAdmin] = await Promise.all([
+    const [existingCustomer, existingAdmin, existingRider] = await Promise.all([
       prisma.customer.findUnique({ where: { email }, select: { id: true } }),
       prisma.admin.findUnique({ where: { email }, select: { id: true } }),
+      prisma.rider.findUnique({ where: { email }, select: { id: true } }),
     ]);
 
-    if (existingCustomer || existingAdmin) {
+    if (existingCustomer || existingAdmin || existingRider) {
       return { error: "An account with this email already exists." };
     }
 

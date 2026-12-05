@@ -181,26 +181,31 @@ export async function getCustomerOrder(id: string, customerId: string) {
 
 export async function updateOrderStatus(
   id: string,
-  customerId: string | undefined,
-  isAdmin: boolean,
+  actor: { id: string; role: "CUSTOMER" | "RIDER" },
   nextStatus: OrderStatus,
 ) {
   const order = await prisma.order.findUnique({
     where: { id },
-    select: { id: true, customerId: true, status: true },
+    select: { id: true, customerId: true, riderId: true, status: true },
   });
   if (!order) throw new ApiError("Order not found", 404);
-  if (!isAdmin && order.customerId !== customerId) {
-    throw new ApiError("Forbidden", 403);
-  }
 
   const customerCanCancel =
-    !isAdmin &&
+    actor.role === "CUSTOMER" &&
+    order.customerId === actor.id &&
     order.status === "PENDING" &&
+    nextStatus === "CANCELLED";
+  const assignedRiderCanChange =
+    actor.role === "RIDER" &&
+    order.riderId === actor.id &&
     getAllowedOrderTransitions(order.status).includes(nextStatus);
-  const adminCanChange =
-    isAdmin && getAllowedOrderTransitions(order.status).includes(nextStatus);
-  if (!customerCanCancel && !adminCanChange) {
+  if (!customerCanCancel && !assignedRiderCanChange) {
+    if (
+      (actor.role === "CUSTOMER" && order.customerId !== actor.id) ||
+      (actor.role === "RIDER" && order.riderId !== actor.id)
+    ) {
+      throw new ApiError("Forbidden", 403);
+    }
     throw new ApiError(
       `Cannot change order status from ${order.status} to ${nextStatus}`,
       400,

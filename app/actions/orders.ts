@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ApiError } from "@/lib/api";
-import { requireUser } from "@/lib/authz";
+import { requireCustomer } from "@/lib/authz";
 import { checkout, updateOrderStatus } from "@/lib/services/orders";
 import { checkoutSchema, objectIdSchema } from "@/lib/validators";
 
@@ -24,7 +24,7 @@ export async function placeOrderAction(
   _previousState: OrderActionState,
   formData: FormData,
 ): Promise<OrderActionState> {
-  const session = await requireUser("/checkout");
+  const session = await requireCustomer("/checkout");
   const parsed = checkoutSchema.safeParse({
     fullName: formString(formData, "fullName"),
     phone: formString(formData, "phone"),
@@ -68,14 +68,18 @@ export async function cancelOrderAction(
   _previousState: OrderActionState,
   formData: FormData,
 ): Promise<OrderActionState> {
-  const session = await requireUser("/dashboard");
+  const session = await requireCustomer("/dashboard");
   const id = objectIdSchema.safeParse(formString(formData, "orderId"));
   if (!id.success) {
     return { error: id.error.issues[0]?.message ?? "Invalid order." };
   }
 
   try {
-    await updateOrderStatus(id.data, session.user.id, false, "CANCELLED");
+    await updateOrderStatus(
+      id.data,
+      { id: session.user.id, role: "CUSTOMER" },
+      "CANCELLED",
+    );
     revalidatePath("/dashboard");
     revalidatePath(`/dashboard/orders/${id.data}`);
     return {};

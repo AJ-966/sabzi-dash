@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireUser } from "@/lib/authz";
+import { requireCustomer } from "@/lib/authz";
 import { ApiError } from "@/lib/api";
 import { getSafeCallbackUrl } from "@/lib/auth-redirect";
 import {
@@ -35,7 +35,7 @@ export async function addToCartAction(
   _previousState: CartActionState,
   formData: FormData,
 ): Promise<CartActionState> {
-  const session = await requireUser(getSafeCallbackUrl(currentPath) ?? "/shop");
+  const session = await requireCustomer(getSafeCallbackUrl(currentPath) ?? "/shop");
   const parsed = addCartItemSchema.safeParse({
     productId: formString(formData, "productId"),
     quantity: Number(formString(formData, "quantity")),
@@ -62,7 +62,7 @@ export async function updateCartItemAction(
   _previousState: CartActionState,
   formData: FormData,
 ): Promise<CartActionState> {
-  const session = await requireUser("/cart");
+  const session = await requireCustomer("/cart");
   const productId = objectIdSchema.safeParse(formString(formData, "productId"));
   const quantity = updateCartItemSchema.safeParse({
     quantity: Number(formString(formData, "quantity")),
@@ -85,7 +85,7 @@ export async function updateCartItemAction(
 }
 
 export async function removeCartItemAction(formData: FormData): Promise<void> {
-  const session = await requireUser("/cart");
+  const session = await requireCustomer("/cart");
   const productId = objectIdSchema.safeParse(formString(formData, "productId"));
   if (!productId.success) {
     throw new Error(productId.error.issues[0]?.message ?? "Invalid product id.");

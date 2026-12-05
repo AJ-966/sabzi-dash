@@ -4,7 +4,7 @@ import Button from "@/components/Button";
 import CartSummary from "@/components/CartSummary";
 import CheckoutForm from "@/components/CheckoutForm";
 import { calculateTotals } from "@/lib/pricing";
-import { requireUser } from "@/lib/authz";
+import { requireCustomer } from "@/lib/authz";
 import { getCart } from "@/lib/services/cart";
 
 export const metadata: Metadata = {
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CheckoutPage() {
-  const session = await requireUser("/checkout");
+  const session = await requireCustomer("/checkout");
   const cart = await getCart(session.user.id);
   if (!cart.items.length) redirect("/cart");
   const totals = calculateTotals(cart.subtotal);

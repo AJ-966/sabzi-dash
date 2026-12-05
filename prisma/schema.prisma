@@ -10,6 +10,7 @@ datasource db {
 enum Role {
   CUSTOMER
   ADMIN
+  RIDER
 }
 
 enum Category {
@@ -59,6 +60,17 @@ model Admin {
   createdAt    DateTime @default(now())
 }
 
+model Rider {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(RIDER)
+  totalOrders  Int      @default(0)
+  createdAt    DateTime @default(now())
+  orders       Order[]
+}
+
 model Product {
   id          String      @id @default(auto()) @map("_id") @db.ObjectId
   name        String
@@ -81,6 +93,7 @@ model Order {
   orderNumber    String      @unique
   status         OrderStatus @default(CART)
   customerId     String      @db.ObjectId
+  riderId        String?     @db.ObjectId
   fullName       String?
   phone          String?
   address        String?
@@ -93,9 +106,12 @@ model Order {
   placedAt       DateTime?
   createdAt      DateTime    @default(now())
   customer       Customer    @relation(fields: [customerId], references: [id])
+  rider          Rider?      @relation(fields: [riderId], references: [id], onDelete: Restrict)
   items          OrderItem[]
 
   @@index([customerId, status])
+  @@index([status, riderId])
+  @@index([riderId, status])
 }
 
 model OrderItem {

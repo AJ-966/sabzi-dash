@@ -1,6 +1,6 @@
 import type { DefaultSession } from "next-auth";
 
-type UserRole = "CUSTOMER" | "ADMIN";
+type UserRole = "CUSTOMER" | "ADMIN" | "RIDER";
 
 declare module "next-auth" {
   interface Session {

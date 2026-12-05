@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { ApiError } from "@/lib/api";
-import { requireAdmin } from "@/lib/authz";
+import { requireRider } from "@/lib/authz";
 import { updateOrderStatus } from "@/lib/services/orders";
 import {
   objectIdSchema,
@@ -23,7 +23,7 @@ export async function updateOrderStatusAction(
   _previousState: OrderStatusActionState,
   formData: FormData,
 ): Promise<OrderStatusActionState> {
-  await requireAdmin();
+  const session = await requireRider();
   const id = objectIdSchema.safeParse(formString(formData, "orderId"));
   if (!id.success) return { error: "Invalid order id." };
 
@@ -35,14 +35,17 @@ export async function updateOrderStatusAction(
   }
 
   try {
-    await updateOrderStatus(id.data, undefined, true, status.data.status);
+    await updateOrderStatus(
+      id.data,
+      { id: session.user.id, role: "RIDER" },
+      status.data.status,
+    );
   } catch (error) {
     if (error instanceof ApiError) return { error: error.message };
     throw error;
   }
 
-  revalidatePath("/admin/orders");
-  revalidatePath(`/admin/orders/${id.data}`);
+  revalidatePath("/rider");
   revalidatePath("/dashboard");
   revalidatePath(`/dashboard/orders/${id.data}`);
   return { message: "Order status updated." };

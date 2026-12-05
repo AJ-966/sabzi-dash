@@ -7,12 +7,14 @@ export async function proxy(request: NextRequest) {
   const isDashboardPath =
     pathname === "/dashboard" || pathname.startsWith("/dashboard/");
   const isAdminPath = pathname === "/admin" || pathname.startsWith("/admin/");
+  const isRiderPath = pathname === "/rider" || pathname.startsWith("/rider/");
   const session = await auth();
 
   if (!session) {
     if (
       isDashboardPath ||
       isAdminPath ||
+      isRiderPath ||
       pathname === "/cart" ||
       pathname === "/checkout"
     ) {
@@ -24,10 +26,29 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  if (
+    session.user.role === "RIDER" &&
+    !isRiderPath &&
+    pathname !== "/403"
+  ) {
+    return NextResponse.redirect(new URL("/rider", request.url));
+  }
+
   if (pathname === "/login" || pathname === "/register") {
     return NextResponse.redirect(
-      new URL(session.user.role === "ADMIN" ? "/admin" : "/dashboard", request.url),
+      new URL(
+        session.user.role === "ADMIN"
+          ? "/admin"
+          : session.user.role === "RIDER"
+            ? "/rider"
+            : "/dashboard",
+        request.url,
+      ),
     );
+  }
+
+  if (isRiderPath && session.user.role !== "RIDER") {
+    return NextResponse.rewrite(new URL("/403", request.url), { status: 403 });
   }
 
   if (isAdminPath && session.user.role !== "ADMIN") {
@@ -42,12 +63,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    "/dashboard/:path*",
-    "/admin/:path*",
-    "/cart",
-    "/checkout",
-    "/login",
-    "/register",
-  ],
+  matcher: ["/((?!api|_next/static|_next/image|.*\\..*).*)"],
 };

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import CartView from "@/components/CartView";
 import { calculateTotals } from "@/lib/pricing";
-import { requireUser } from "@/lib/authz";
+import { requireCustomer } from "@/lib/authz";
 import { getCart } from "@/lib/services/cart";
 
 export const metadata: Metadata = {
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CartPage() {
-  const session = await requireUser("/cart");
+  const session = await requireCustomer("/cart");
   const cart = await getCart(session.user.id);
   const totals = calculateTotals(cart.subtotal);
 

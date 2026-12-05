@@ -13,6 +13,9 @@ export async function GET(_request: Request, { params }: RouteContext) {
   try {
     const authorization = await requireApiUser();
     if (authorization.error) return authorization.error;
+    if (authorization.session.user.role === "RIDER") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
     const { id } = await params;
     const validId = objectIdSchema.parse(id);
     const order = await getOrder(validId);
@@ -35,13 +38,18 @@ export async function PATCH(request: Request, { params }: RouteContext) {
   try {
     const authorization = await requireApiUser();
     if (authorization.error) return authorization.error;
+    if (authorization.session.user.role === "ADMIN") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
     const { id } = await params;
     const validId = objectIdSchema.parse(id);
     const { status } = updateOrderStatusSchema.parse(await readJson(request));
     const order = await updateOrderStatus(
       validId,
-      authorization.session.user.id,
-      authorization.session.user.role === "ADMIN",
+      {
+        id: authorization.session.user.id,
+        role: authorization.session.user.role,
+      },
       status,
     );
     return NextResponse.json(order);

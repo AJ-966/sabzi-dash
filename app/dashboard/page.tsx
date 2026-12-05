@@ -1,5 +1,5 @@
 import type { OrderStatus } from "@prisma/client";
-import { requireUser } from "@/lib/authz";
+import { requireCustomer } from "@/lib/authz";
 import { listCustomerOrders } from "@/lib/services/orders";
 import { formatPrice } from "@/lib/format";
 import Badge from "@/components/Badge";
@@ -15,7 +15,7 @@ const statusTones: Record<OrderStatus, "mango" | "pista" | "berry" | "ink" | "li
 } as const;
 
 export default async function DashboardPage() {
-  const session = await requireUser("/dashboard");
+  const session = await requireCustomer("/dashboard");
   const orders = await listCustomerOrders(session.user.id);
   const totalSpent = orders.reduce((sum, order) => sum + (order.total ?? 0), 0);
 

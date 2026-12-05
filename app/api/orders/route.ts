@@ -11,6 +11,9 @@ export async function GET(request: Request) {
   try {
     const authorization = await requireApiUser();
     if (authorization.error) return authorization.error;
+    if (authorization.session.user.role === "RIDER") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
     const searchParams = new URL(request.url).searchParams;
     const filters = orderListQuerySchema.parse({
       status: searchParams.get("status") ?? undefined,

@@ -13,7 +13,7 @@ interface NavLink {
 }
 
 interface NavbarClientProps {
-  sessionUser: { name: string; role: "CUSTOMER" | "ADMIN" } | null;
+  sessionUser: { name: string; role: "CUSTOMER" | "ADMIN" | "RIDER" } | null;
   totalItems: number;
 }
 
@@ -30,6 +30,37 @@ export default function NavbarClient({ sessionUser, totalItems }: NavbarClientPr
     href === "/" ? pathname === "/" : pathname.startsWith(href);
   const accountHref = sessionUser?.role === "ADMIN" ? "/admin" : "/dashboard";
   const accountLabel = sessionUser?.role === "ADMIN" ? "Admin" : "Dashboard";
+
+  if (sessionUser?.role === "RIDER") {
+    return (
+      <header className="sticky top-0 z-40 border-b-2 border-ink bg-mist">
+        <nav
+          aria-label="Rider"
+          className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3"
+        >
+          <Link
+            href="/rider"
+            className="-rotate-2 rounded-xl border-2 border-ink bg-beet px-4 py-2 font-display text-lg font-black text-white shadow-sticker-sm"
+          >
+            Sabzi Dash
+          </Link>
+          <div className="flex items-center gap-3">
+            <span className="max-w-32 truncate font-bold" title={sessionUser.name}>
+              {sessionUser.name}
+            </span>
+            <form action={logout}>
+              <SubmitButton
+                pendingText="Signing out…"
+                className="min-h-11 px-4 py-2 text-sm"
+              >
+                Logout
+              </SubmitButton>
+            </form>
+          </div>
+        </nav>
+      </header>
+    );
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b-2 border-ink bg-mist">

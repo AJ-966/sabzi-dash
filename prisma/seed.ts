@@ -22,6 +22,11 @@ const demoCustomers = [
   },
 ];
 
+const demoRiders = [
+  { name: "Bilal Ahmed", email: "rider1@sabzidash.pk" },
+  { name: "Usman Tariq", email: "rider2@sabzidash.pk" },
+];
+
 type DemoOrderPlan = {
   customerIndex: number;
   status:
@@ -168,15 +173,22 @@ const demoOrders = [
 async function main() {
   const adminEmail = process.env.SEED_ADMIN_EMAIL || "admin@sabzidash.pk";
   const adminPassword = process.env.SEED_ADMIN_PASSWORD || "Admin@12345";
+  const riderPassword = process.env.SEED_RIDER_PASSWORD || "Rider@12345";
   const customerPassword = "Customer@12345";
-  const [adminPasswordHash, ...customerPasswordHashes] = await Promise.all([
+  const [
+    adminPasswordHash,
+    riderPasswordHash,
+    ...customerPasswordHashes
+  ] = await Promise.all([
     hash(adminPassword, 12),
+    hash(riderPassword, 12),
     ...demoCustomers.map(() => hash(customerPassword, 12)),
   ]);
 
   await prisma.orderItem.deleteMany();
   await prisma.order.deleteMany();
   await prisma.product.deleteMany();
+  await prisma.rider.deleteMany();
   await prisma.customer.deleteMany();
   await prisma.admin.deleteMany();
 
@@ -188,6 +200,15 @@ async function main() {
     },
     select: { id: true },
   });
+
+  const riders = await Promise.all(
+    demoRiders.map((rider) =>
+      prisma.rider.create({
+        data: { ...rider, passwordHash: riderPasswordHash },
+        select: { id: true, name: true, email: true },
+      }),
+    ),
+  );
 
   const customers = await Promise.all(
     demoCustomers.map((customer, index) =>
@@ -214,6 +235,7 @@ async function main() {
     return orderNumber;
   };
 
+  let assignedOrderIndex = 0;
   for (const plan of demoOrders) {
     const customer = customers[plan.customerIndex];
     const createdAt = new Date(Date.now() - plan.daysAgo * 24 * 60 * 60 * 1000);
@@ -223,12 +245,21 @@ async function main() {
       0,
     );
     const totals = calculateTotals(subtotal);
+    const assignedRider =
+      plan.status === "CONFIRMED" ||
+      plan.status === "OUT_FOR_DELIVERY" ||
+      plan.status === "DELIVERED"
+        ? riders[assignedOrderIndex++ % riders.length]
+        : undefined;
 
     await prisma.order.create({
       data: {
         orderNumber: nextOrderNumber(),
         status: plan.status,
         customer: { connect: { id: customer.id } },
+        ...(assignedRider
+          ? { rider: { connect: { id: assignedRider.id } } }
+          : {}),
         fullName: customer.name,
         phone: customer.phone,
         address: `${100 + plan.customerIndex} ${customer.name.split(" ")[0]} Street`,
@@ -252,6 +283,19 @@ async function main() {
     });
   }
 
+  const riderOrderCounts = await Promise.all(
+    riders.map(async (rider) => {
+      const totalOrders = await prisma.order.count({
+        where: { riderId: rider.id },
+      });
+      await prisma.rider.update({
+        where: { id: rider.id },
+        data: { totalOrders },
+      });
+      return { rider, totalOrders };
+    }),
+  );
+
   await prisma.order.create({
     data: {
       orderNumber: nextOrderNumber(),
@@ -272,18 +316,30 @@ async function main() {
     },
   });
 
-  const [customerCount, adminCount, productCount, orderCount, orderItemCount] =
-    await Promise.all([
-      prisma.customer.count(),
-      prisma.admin.count(),
-      prisma.product.count(),
-      prisma.order.count(),
-      prisma.orderItem.count(),
-    ]);
+  const [
+    customerCount,
+    adminCount,
+    riderCount,
+    productCount,
+    orderCount,
+    orderItemCount,
+  ] = await Promise.all([
+    prisma.customer.count(),
+    prisma.admin.count(),
+    prisma.rider.count(),
+    prisma.product.count(),
+    prisma.order.count(),
+    prisma.orderItem.count(),
+  ]);
 
   console.log("Seed complete:");
   console.log(`Customers: ${customerCount}`);
   console.log(`Admins: ${adminCount}`);
+  console.log(`Riders: ${riderCount}`);
+  for (const { rider, totalOrders } of riderOrderCounts) {
+    console.log(`Rider ${rider.name} (${rider.email}): ${totalOrders} orders`);
+  }
+  console.log(`Rider demo password: ${riderPassword}`);
   console.log(`Products: ${productCount}`);
   console.log(`Orders: ${orderCount}`);
   console.log(`Order items: ${orderItemCount}`);

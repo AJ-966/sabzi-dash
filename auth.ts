@@ -44,6 +44,26 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           };
         }
 
+        const rider = await prisma.rider.findUnique({
+          where: { email: parsed.data.email },
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            passwordHash: true,
+            role: true,
+          },
+        });
+
+        if (rider && (await bcrypt.compare(parsed.data.password, rider.passwordHash))) {
+          return {
+            id: rider.id,
+            name: rider.name,
+            email: rider.email,
+            role: rider.role,
+          };
+        }
+
         const customer = await prisma.customer.findUnique({
           where: { email: parsed.data.email },
           select: {
@@ -82,7 +102,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     session({ session, token }) {
       if (session.user) {
         if (typeof token.id === "string") session.user.id = token.id;
-        if (token.role === "ADMIN" || token.role === "CUSTOMER") {
+        if (
+          token.role === "ADMIN" ||
+          token.role === "CUSTOMER" ||
+          token.role === "RIDER"
+        ) {
           session.user.role = token.role;
         }
       }
