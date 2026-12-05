@@ -186,6 +186,7 @@ async function main() {
       email: adminEmail,
       passwordHash: adminPasswordHash,
     },
+    select: { id: true },
   });
 
   const customers = await Promise.all(
@@ -195,6 +196,7 @@ async function main() {
           ...customer,
           passwordHash: customerPasswordHashes[index],
         },
+        select: { id: true, name: true, phone: true },
       }),
     ),
   );
@@ -285,14 +287,11 @@ async function main() {
   console.log(`Products: ${productCount}`);
   console.log(`Orders: ${orderCount}`);
   console.log(`Order items: ${orderItemCount}`);
-  console.log(
-    `Demo login emails: ${adminEmail}, ${demoCustomers.map((customer) => customer.email).join(", ")}`,
-  );
 }
 
 main()
-  .catch((error: unknown) => {
-    console.error("Seed failed:", error);
+  .catch(() => {
+    console.error("Seed failed");
     process.exitCode = 1;
   })
   .finally(async () => {

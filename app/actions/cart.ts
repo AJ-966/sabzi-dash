@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/authz";
 import { ApiError } from "@/lib/api";
+import { getSafeCallbackUrl } from "@/lib/auth-redirect";
 import {
   addCartItem,
   removeCartItem,
@@ -34,7 +35,7 @@ export async function addToCartAction(
   _previousState: CartActionState,
   formData: FormData,
 ): Promise<CartActionState> {
-  const session = await requireUser(currentPath);
+  const session = await requireUser(getSafeCallbackUrl(currentPath) ?? "/shop");
   const parsed = addCartItemSchema.safeParse({
     productId: formString(formData, "productId"),
     quantity: Number(formString(formData, "quantity")),

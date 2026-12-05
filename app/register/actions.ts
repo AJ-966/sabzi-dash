@@ -73,7 +73,7 @@ export async function registerAction(
       return { error: "An account with this email already exists." };
     }
 
-    console.error("Registration failed:", error);
+    console.error("Registration failed");
     return { error: "Unable to create your account right now. Please try again." };
   }
 

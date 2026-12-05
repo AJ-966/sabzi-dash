@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getSafeCallbackUrl } from "@/lib/auth-redirect";
 import RegisterForm from "./RegisterForm";
 
 export const metadata: Metadata = {
@@ -10,8 +11,7 @@ export default async function RegisterPage({
   searchParams,
 }: PageProps<"/register">) {
   const { callbackUrl } = await searchParams;
-  const safeCallbackUrl =
-    typeof callbackUrl === "string" ? callbackUrl : undefined;
+  const safeCallbackUrl = getSafeCallbackUrl(callbackUrl);
 
   return (
     <main className="mx-auto flex w-full max-w-lg flex-col gap-5 px-6 py-10">

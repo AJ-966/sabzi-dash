@@ -8,7 +8,7 @@ import CancelOrderButton from "@/components/CancelOrderButton";
 import { formatPrice } from "@/lib/format";
 import { requireUser } from "@/lib/authz";
 import { getCustomerOrder } from "@/lib/services/orders";
-import { objectIdSchema } from "@/lib/validators";
+import { objectIdSchema, placedQuerySchema } from "@/lib/validators";
 
 export const metadata: Metadata = {
   title: "Order details",
@@ -34,7 +34,7 @@ export default async function OrderDetailPage({
 
   const order = await getCustomerOrder(validId.data, session.user.id);
   if (!order) notFound();
-  const query = await searchParams;
+  const query = placedQuerySchema.parse(await searchParams);
 
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-6 py-10">

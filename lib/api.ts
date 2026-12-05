@@ -32,6 +32,10 @@ export async function readJson(request: Request): Promise<unknown> {
 
 export function handleApiError(error: unknown) {
   if (error instanceof ApiError) {
+    if (error.status >= 500) {
+      console.error("API request failed");
+      return jsonError("Something went wrong", 500);
+    }
     return jsonError(error.message, error.status);
   }
   if (error instanceof InvalidJsonError) {
@@ -41,6 +45,6 @@ export function handleApiError(error: unknown) {
     return jsonError(error.issues[0]?.message ?? "Invalid input", 400);
   }
 
-  console.error("API request failed:", error);
+  console.error("API request failed");
   return jsonError("Something went wrong", 500);
 }

@@ -5,12 +5,15 @@ import CategoryChip from "@/components/CategoryChip";
 import ProductCard from "@/components/ProductCard";
 import { categories, categoryFromSlug, getCategory } from "@/lib/categories";
 import { getCatalogProductsByCategory } from "@/lib/services/products";
+import { categorySlugSchema } from "@/lib/validators";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/categories/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const category = getCategory(slug);
+  const parsedSlug = categorySlugSchema.safeParse(slug);
+  if (!parsedSlug.success) return { title: "Category not found" };
+  const category = getCategory(parsedSlug.data);
   if (!category) return { title: "Category not found" };
   return {
     title: category.name,
@@ -22,10 +25,12 @@ export default async function CategoryPage({
   params,
 }: PageProps<"/categories/[slug]">) {
   const { slug } = await params;
-  const category = getCategory(slug);
+  const parsedSlug = categorySlugSchema.safeParse(slug);
+  if (!parsedSlug.success) notFound();
+  const category = getCategory(parsedSlug.data);
   if (!category) notFound();
 
-  const categoryValue = categoryFromSlug(slug);
+  const categoryValue = categoryFromSlug(parsedSlug.data);
   if (!categoryValue) notFound();
   const items = await getCatalogProductsByCategory(categoryValue);
 

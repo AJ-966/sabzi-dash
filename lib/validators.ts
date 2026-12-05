@@ -4,7 +4,7 @@ export const objectIdSchema = z
   .string()
   .regex(/^[a-fA-F0-9]{24}$/, "Invalid id");
 
-const categorySchema = z.enum([
+export const categorySchema = z.enum([
   "FRUITS",
   "VEGETABLES",
   "DAIRY_EGGS",
@@ -13,28 +13,58 @@ const categorySchema = z.enum([
   "PANTRY",
 ]);
 
+export const categorySlugSchema = z.enum([
+  "fruits",
+  "vegetables",
+  "dairy-eggs",
+  "bakery",
+  "meat-fish",
+  "pantry",
+]);
+
 const unitSchema = z.enum(["KG", "DOZEN", "LITRE", "BUNCH", "PACK", "PIECE"]);
 
+const orderStatusSchema = z.enum([
+  "CART",
+  "PENDING",
+  "CONFIRMED",
+  "OUT_FOR_DELIVERY",
+  "DELIVERED",
+  "CANCELLED",
+]);
+
+function boundedInteger(defaultValue: number, min: number, max: number) {
+  return z
+    .preprocess(
+      (value) => {
+        if (value === undefined || value === "") return defaultValue;
+        return typeof value === "string" ? Number(value) : value;
+      },
+      z.number().int().catch(defaultValue),
+    )
+    .transform((value) => Math.min(max, Math.max(min, value)));
+}
+
 export const productQuerySchema = z.object({
-  q: z.string().trim().optional(),
+  q: z.string().trim().max(120).optional(),
   category: categorySchema.optional(),
   inStock: z.enum(["true"]).optional(),
   organic: z.enum(["true"]).optional(),
   sort: z.enum(["price-asc", "price-desc", "rating", "name"]).optional(),
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(50).default(12),
+  page: boundedInteger(1, 1, 10_000),
+  limit: boundedInteger(12, 1, 50),
 });
 
 export const createProductSchema = z.object({
   name: z.string().trim().min(1).max(120),
   category: categorySchema,
-  price: z.number().int().nonnegative(),
+  price: z.number().int().min(0).max(10_000_000),
   unit: unitSchema,
-  image: z.string().trim().min(1),
+  image: z.string().trim().min(1).max(500),
   rating: z.number().min(0).max(5),
   inStock: z.boolean(),
   organic: z.boolean(),
-  description: z.string().trim().min(1),
+  description: z.string().trim().min(1).max(2000),
 });
 
 export const updateProductSchema = createProductSchema
@@ -45,7 +75,7 @@ export const updateProductSchema = createProductSchema
 
 export const addCartItemSchema = z.object({
   productId: objectIdSchema,
-  quantity: z.number().int(),
+  quantity: z.number().int().min(1).max(20),
 });
 
 export const updateCartItemSchema = z.object({
@@ -53,42 +83,29 @@ export const updateCartItemSchema = z.object({
 });
 
 export const checkoutSchema = z.object({
-  fullName: z.string().trim().min(3),
+  fullName: z.string().trim().min(3).max(100),
   phone: z.string().regex(/^03\d{2}-?\d{7}$/, "Enter a valid Pakistani mobile number"),
-  address: z.string().trim().min(10),
+  address: z.string().trim().min(10).max(500),
   city: z.enum(["Lahore", "Karachi", "Islamabad"]),
-  deliveryNotes: z.string().trim().optional(),
+  deliveryNotes: z.string().trim().max(500).optional(),
   paymentMethod: z.literal("cash-on-delivery"),
 });
 
 export const orderListQuerySchema = z.object({
-  status: z.enum([
-    "CART",
-    "PENDING",
-    "CONFIRMED",
-    "OUT_FOR_DELIVERY",
-    "DELIVERED",
-    "CANCELLED",
-  ]).optional(),
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(50).default(12),
+  status: orderStatusSchema.optional(),
+  page: boundedInteger(1, 1, 10_000),
+  limit: boundedInteger(12, 1, 50),
 });
 
 export const updateOrderStatusSchema = z.object({
-  status: z.enum([
-    "CART",
-    "PENDING",
-    "CONFIRMED",
-    "OUT_FOR_DELIVERY",
-    "DELIVERED",
-    "CANCELLED",
-  ]),
+  status: orderStatusSchema,
 });
 
 const emailSchema = z
   .string()
   .trim()
   .min(1, "Email is required")
+  .max(254, "Email must be 254 characters or fewer")
   .email("Please enter a valid email address")
   .transform((email) => email.toLowerCase());
 
@@ -111,6 +128,7 @@ export const registerSchema = z
     password: z
       .string()
       .min(8, "Password must be at least 8 characters")
+      .max(128, "Password must be 128 characters or fewer")
       .regex(/[A-Za-z]/, "Password must include at least one letter")
       .regex(/\d/, "Password must include at least one number"),
     confirmPassword: z.string().min(1, "Please confirm your password"),
@@ -122,5 +140,9 @@ export const registerSchema = z
 
 export const loginSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1, "Password is required"),
+  password: z.string().min(1, "Password is required").max(128),
+});
+
+export const placedQuerySchema = z.object({
+  placed: z.literal("1").optional(),
 });

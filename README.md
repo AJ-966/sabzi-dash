@@ -11,79 +11,188 @@
 | Repository | [AJ-966/sabzi-dash](https://github.com/AJ-966/sabzi-dash) |
 | Video | |
 
-## About the app
+## About
 
-Sabzi Dash is a grocery delivery storefront for Pakistani cities, with prices in PKR. Shoppers browse fresh produce, dairy, bakery, meat and pantry items by aisle, search, filter and sort the catalogue, and view details for each product. The catalogue, customer carts and orders are stored in MongoDB through Prisma.
+Sabzi Dash is a Pakistani online grocery storefront for fresh fruit, vegetables,
+dairy, bakery, meat and pantry essentials. Customers can search and filter the
+catalogue, manage a database-backed cart, check out with cash on delivery, and
+track their orders. Administrators can manage products, update order statuses
+and review store statistics.
 
-The name comes from *sabzi* (vegetables) and *mandi* (the wholesale market where the day's freshest produce arrives).
+The application uses server-rendered pages and server-side authorization. Prices
+are stored in PKR, and delivery is available in Lahore, Karachi and Islamabad.
 
-The cart supports quantity controls and checkout validation. Cart contents are held in client-side memory and reset when the page is refreshed.
+## Technology stack
 
-## How to run
+- Next.js 16 App Router
+- React 19
+- TypeScript
+- Tailwind CSS v4
+- Prisma 6.19
+- MongoDB Atlas
+- Auth.js v5 with the Credentials provider and JWT sessions
+- Zod validation and bcryptjs password hashing
 
-```bash
-npm install
-npm run dev      # http://localhost:3000
-npm run build    # production build
-npm run lint     # ESLint
-```
+## Setup
 
-Built with Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS v4. Fonts (Unbounded, Schibsted Grotesk, Martian Mono) are self-hosted through `@fontsource`, so no network access is needed at build time.
+1. Install dependencies:
 
-Set `DATABASE_URL` and `AUTH_SECRET` in `.env` before using authentication. Customer registration and login use Auth.js v5 Credentials with JWT sessions; admin accounts are created by the seed script.
+   ```bash
+   npm install
+   ```
 
-## Routes
+2. Copy the example environment file and add your MongoDB Atlas connection URL:
 
-| Route | What it shows | Type |
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+   Set `DATABASE_URL` in `.env` to your own MongoDB Atlas URL. Do not commit
+   `.env`. Keep `AUTH_TRUST_HOST=true` for a self-hosted app behind a trusted
+   host or reverse proxy.
+
+3. Generate an Auth.js secret and put the generated value in `AUTH_SECRET` in
+   `.env`:
+
+   ```bash
+   npx auth secret
+   ```
+
+4. Apply the Prisma schema, create the demo data, and start the app:
+
+   ```bash
+   npm run db:push
+   npm run db:seed
+   npm run dev
+   ```
+
+   Visit [http://localhost:3000](http://localhost:3000). The seed script replaces
+   existing app records with the demo dataset, so do not run it against a
+   production database.
+
+5. Optional checks:
+
+   ```bash
+   npm run lint
+   npm run build
+   npm run start
+   ```
+
+## Demo accounts
+
+| Role | Email | Password |
 |---|---|---|
-| `/` | Hero, marquee, aisles, top picks, how it works, testimonials | Server |
-| `/shop` | All 24 products with search, category filter, stock filter and sort | Server page + Client `ShopBrowser` |
-| `/shop/[id]` | Product detail, quantity picker, related products. Unknown id gives 404 | Dynamic, Server |
-| `/categories/[slug]` | Products in one aisle. Unknown slug gives 404 | Dynamic, Server |
-| `/about` | Story, values, delivery zones, FAQ | Server |
-| `/cart` | Cart items, quantity controls, delivery and total summary | Server page + Server Components and Server Actions |
-| `/checkout` | Delivery form, order summary and order confirmation | Server page + Client `CheckoutForm` and Server Action |
-| `/dashboard` | Customer order list and summary | Server page |
-| `/dashboard/orders/[id]` | Customer order details and cancellation | Server page + Server Action |
-| `/admin` | Revenue, order statistics and recent orders | Server page |
-| `/admin/products` | Searchable, paginated product management | Server page + Server Actions |
-| `/admin/products/new` | Create a product | Server page + Client form + Server Action |
-| `/admin/products/[id]/edit` | Edit a product | Server page + Client form + Server Action |
-| `/admin/orders` | Filterable, paginated order management | Server page |
-| `/admin/orders/[id]` | Order, customer and delivery details; update status | Server page + Server Action |
-| `/register` | Customer registration | Server page + Server Action |
-| `/login` | Customer and admin login | Server page + Server Action |
-| not-found | Custom 404 page | Server |
+| Admin | `admin@sabzidash.pk` | `Admin@12345` |
+| Customer | `ayesha@example.com` | `Customer@12345` |
 
-`loading.tsx` and `error.tsx` provide route-level feedback for the shop, cart, dashboard and admin sections.
+The seed also creates two additional customer demo accounts. Customer
+registration always creates a Customer, never an Admin. Admin accounts are
+created only by the seed script.
+
+## Data models
+
+The Prisma schema defines five MongoDB models. All document IDs are MongoDB
+ObjectIds represented as 24-character hexadecimal strings.
+
+| Model | Purpose and relations |
+|---|---|
+| `Customer` | Customer profile, unique email, bcrypt `passwordHash`, role and creation date. One Customer has many Orders. |
+| `Admin` | Admin username, unique email, bcrypt `passwordHash`, role and creation date. Admin accounts are seeded only. |
+| `Product` | Grocery catalogue entry with category, PKR price, unit, image, rating and availability details. |
+| `Order` | Cart or placed order, delivery details, totals and status. Each Order belongs to one Customer and has many OrderItems. |
+| `OrderItem` | Product and quantity in an Order, with the unit price captured at checkout. Each OrderItem belongs to one Order and one Product. |
+
+Customer and Admin are separate models, and each model stores its own role.
+`Customer.orders` and `Order.customer` form a one-to-many relation. Orders and
+Products have a many-to-many relation through `OrderItem`; the join model also
+stores quantity and the checkout unit price.
+
+MongoDB does not support Prisma Migrate, so the schema in
+`prisma/schema.prisma` is applied with `prisma db push` instead of committed
+migrations.
+
+## Pages and routes
+
+| Access | Route | Description |
+|---|---|---|
+| Public | `/` | Storefront home page |
+| Public | `/shop` | Searchable and filterable product catalogue |
+| Public | `/shop/[id]` | Product detail |
+| Public | `/categories/[slug]` | Products in a category |
+| Public | `/about` | Store information |
+| Public | `/login` | Customer and admin sign-in |
+| Public | `/register` | Customer registration |
+| Public | `/403` | Friendly access-denied page |
+| Customer | `/cart` | Current customer's database-backed cart |
+| Customer | `/checkout` | Delivery form and order placement |
+| Customer | `/dashboard` | Customer's order history |
+| Customer | `/dashboard/orders/[id]` | Own order details and cancellation |
+| Admin | `/admin` | Revenue, order statistics and recent orders |
+| Admin | `/admin/products` | Product search and management |
+| Admin | `/admin/products/new` | Create a product |
+| Admin | `/admin/products/[id]/edit` | Update a product |
+| Admin | `/admin/orders` | Filter and review orders |
+| Admin | `/admin/orders/[id]` | Order details and status management |
+
+The proxy redirects signed-out visitors from protected pages to `/login` with a
+`callbackUrl`. It also routes signed-in users away from login and registration,
+and blocks non-admin access to `/admin`. Route Handlers and Server Actions
+repeat authorization checks on the server; the proxy is not the only check.
+
+## API endpoints
+
+All API errors use `{ "error": "..." }`. Unhandled server errors return only
+`{ "error": "Something went wrong" }`; API validation uses 400, unauthenticated
+requests use 401, forbidden requests use 403, missing resources use 404, and
+successful creation uses 201.
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| `GET` | `/api/products` | Public | Search, category/stock/organic filters, sort and pagination |
+| `POST` | `/api/products` | Admin | Create a product |
+| `GET` | `/api/products/[id]` | Public | Read one product |
+| `PATCH` | `/api/products/[id]` | Admin | Update a product |
+| `DELETE` | `/api/products/[id]` | Admin | Delete a product not used by an order |
+| `GET` | `/api/cart` | Customer | Read the signed-in customer's cart |
+| `POST` | `/api/cart/items` | Customer | Add a product to the cart |
+| `PATCH` | `/api/cart/items/[productId]` | Customer | Change an item's quantity |
+| `DELETE` | `/api/cart/items/[productId]` | Customer | Remove an item from the cart |
+| `GET` | `/api/orders` | Customer or Admin | List own orders, or all placed orders for an admin; supports status and pagination |
+| `POST` | `/api/orders` | Customer | Place the current cart as an order |
+| `GET` | `/api/orders/[id]` | Owner or Admin | Read an order after ownership authorization |
+| `PATCH` | `/api/orders/[id]` | Owner or Admin | Apply an allowed order-status transition |
+| `GET`, `POST` | `/api/auth/[...nextauth]` | Auth.js | Auth.js route handlers |
+| `GET` | `/api/admin/stats` | Admin | Read admin dashboard statistics |
+
+## Implementation notes
+
+- MongoDB access uses the shared Prisma client in `lib/prisma.ts`.
+- Pages load database data in Server Components. Interactive forms use Client
+  Components with `useActionState` or `useFormStatus` where needed.
+- Server Actions handle registration, cart changes, checkout, order updates and
+  product management. Credentials are checked with bcrypt-hashed passwords.
+- Customer and Admin records are selected explicitly in Prisma queries;
+  `passwordHash` is never returned in an API response.
+- `loading.tsx`, route error boundaries, a root error boundary, a global error
+  page and a friendly not-found page provide user-facing feedback without
+  exposing stack traces or internal error messages.
+- All routes receive `X-Content-Type-Options: nosniff`, `X-Frame-Options:
+  DENY`, and `Referrer-Policy: strict-origin-when-cross-origin`.
 
 ## Project structure
 
-```
-app/            Routes, layouts, loading and not-found pages
-components/     Reusable typed components
-data/           Testimonials
-lib/            Helpers, Prisma client and database services
-public/         Product illustrations (SVG) and hero image
+```text
+app/            Pages, Route Handlers, Server Actions and route boundaries
+components/     Reusable typed UI components
+lib/            Validation, authorization, Prisma client and data services
+prisma/         MongoDB schema and demo seed
+public/         Product illustrations and storefront assets
 types/          Shared TypeScript types
 ```
 
-## Server and Client Components
-
-- Pages that only display data (home, about, product detail, category) are Server Components.
-- `Navbar` reads the Auth.js session and database cart count on the server; `NavbarClient` handles the mobile menu and active link.
-- `ShopBrowser` is a Client Component: search text, category, stock filter and sort order are state that changes on every interaction.
-- `QuantityStepper` and `AddToCart` are Client Components for quantity controls and cart Server Actions.
-- Cart data is read from the customer's `CART` order; cart changes and checkout use Server Actions.
-- `CartView`, `CartItemRow` and `CartSummary` are Server Components with database-backed props.
-- `CheckoutForm` submits to a Server Action and displays server-side field validation; successful orders appear in the customer dashboard.
-- Every admin page and admin Server Action performs its own authorization check; product and order mutations use the shared services.
-
-## Contribution table
+## Group contributions
 
 | Member | Git history | Contributions |
 |---|---|---|
 | A: Amani Jumalom (24i-2137) | Initial setup, shared storefront components, catalogue and shop features, README updates (authored as `AJ`) | Project setup, Night Market theme, mock data and types, product illustrations, home/about/shop/product/category pages, shared components and layout |
 | B: Aqsa Noor Amin (24i-2010) | Team details, cart feature and checkout feature (authored as `Aqsa Noor` / `aqsa-y`) | Cart state and page, navbar count, checkout validation and confirmation, responsive polish and final README |
-
-## AI tools used
