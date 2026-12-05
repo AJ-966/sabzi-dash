@@ -11,6 +11,7 @@ export async function requireUser(currentPath = "/") {
   if (!session) {
     redirect(`/login?callbackUrl=${encodeURIComponent(currentPath)}`);
   }
+  if (session.user.role !== "CUSTOMER") redirect("/admin");
   return session;
 }
 
