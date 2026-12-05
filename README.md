@@ -13,7 +13,7 @@
 
 ## About the app
 
-Sabzi Dash is a grocery delivery storefront for Pakistani cities, with prices in PKR. Shoppers browse fresh produce, dairy, bakery, meat and pantry items by aisle, search, filter and sort the catalogue, and view details for each product. All data is mock data kept in the project, with no backend or database.
+Sabzi Dash is a grocery delivery storefront for Pakistani cities, with prices in PKR. Shoppers browse fresh produce, dairy, bakery, meat and pantry items by aisle, search, filter and sort the catalogue, and view details for each product. The catalogue uses mock data; customer and admin accounts are stored in MongoDB through Prisma.
 
 The name comes from *sabzi* (vegetables) and *mandi* (the wholesale market where the day's freshest produce arrives).
 
@@ -30,6 +30,8 @@ npm run lint     # ESLint
 
 Built with Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS v4. Fonts (Unbounded, Schibsted Grotesk, Martian Mono) are self-hosted through `@fontsource`, so no network access is needed at build time.
 
+Set `DATABASE_URL` and `AUTH_SECRET` in `.env` before using authentication. Customer registration and login use Auth.js v5 Credentials with JWT sessions; admin accounts are created by the seed script.
+
 ## Routes
 
 | Route | What it shows | Type |
@@ -41,6 +43,10 @@ Built with Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS v4. Fo
 | `/about` | Story, values, delivery zones, FAQ | Server |
 | `/cart` | Cart items, quantity controls, delivery and total summary | Server page + Client `CartView` |
 | `/checkout` | Delivery form, order summary and order confirmation | Server page + Client `CheckoutView` |
+| `/register` | Customer registration | Server page + Server Action |
+| `/login` | Customer and admin login | Server page + Server Action |
+| `/dashboard` | Customer welcome page (login required) | Server |
+| `/admin` | Admin placeholder (admin login required) | Server |
 | not-found | Custom 404 page | Server |
 
 `loading.tsx` exists for `/shop` and `/shop/[id]`. Every page exports `metadata` (title and description).
@@ -59,7 +65,7 @@ types/          Shared TypeScript types
 ## Server and Client Components
 
 - Pages that only display data (home, about, product detail, category) are Server Components.
-- `Navbar` is a Client Component: it needs `useState` for the mobile menu and `usePathname` for the active link.
+- `Navbar` reads the Auth.js session on the server; `NavbarClient` handles the mobile menu, cart count and active link.
 - `ShopBrowser` is a Client Component: search text, category, stock filter and sort order are state that changes on every interaction.
 - `QuantityStepper` and `AddToCart` are Client Components: they hold the chosen quantity and handle button clicks.
 - `CartProvider`, `CartView` and `CartItemRow` are Client Components for in-memory cart state and interactive quantity controls.

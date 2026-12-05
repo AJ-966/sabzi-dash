@@ -20,8 +20,8 @@ interface SharedFieldProps {
 
 type InputFieldProps = SharedFieldProps & {
   as?: "input";
-  value: string;
-  onChange: ChangeEventHandler<HTMLInputElement>;
+  value?: string;
+  onChange?: ChangeEventHandler<HTMLInputElement>;
   onBlur?: FocusEventHandler<HTMLInputElement>;
   type?: HTMLInputTypeAttribute;
   autoComplete?: string;
@@ -40,16 +40,16 @@ type InputFieldProps = SharedFieldProps & {
 
 type SelectFieldProps = SharedFieldProps & {
   as: "select";
-  value: string;
-  onChange: ChangeEventHandler<HTMLSelectElement>;
+  value?: string;
+  onChange?: ChangeEventHandler<HTMLSelectElement>;
   onBlur?: FocusEventHandler<HTMLSelectElement>;
   children: ReactNode;
 };
 
 type TextareaFieldProps = SharedFieldProps & {
   as: "textarea";
-  value: string;
-  onChange: ChangeEventHandler<HTMLTextAreaElement>;
+  value?: string;
+  onChange?: ChangeEventHandler<HTMLTextAreaElement>;
   onBlur?: FocusEventHandler<HTMLTextAreaElement>;
   placeholder?: string;
   rows?: number;
