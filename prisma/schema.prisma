@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum Category {
+  FRUITS
+  VEGETABLES
+  DAIRY_EGGS
+  BAKERY
+  MEAT_FISH
+  PANTRY
+}
+
+enum Unit {
+  KG
+  DOZEN
+  LITRE
+  BUNCH
+  PACK
+  PIECE
+}
+
+enum OrderStatus {
+  CART
+  PENDING
+  CONFIRMED
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+model Customer {
+  id           String  @id @default(auto()) @map("_id") @db.ObjectId
+  name         String
+  email        String  @unique
+  passwordHash String
+  phone        String?
+  role         Role    @default(CUSTOMER)
+  createdAt    DateTime @default(now())
+  orders       Order[]
+}
+
+model Admin {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  username     String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(ADMIN)
+  createdAt    DateTime @default(now())
+}
+
+model Product {
+  id          String      @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  category    Category
+  price       Int
+  unit        Unit
+  image       String
+  rating      Float
+  inStock     Boolean
+  organic     Boolean
+  description String
+  createdAt   DateTime    @default(now())
+  orderItems  OrderItem[]
+
+  @@index([category])
+}
+
+model Order {
+  id             String      @id @default(auto()) @map("_id") @db.ObjectId
+  orderNumber    String      @unique
+  status         OrderStatus @default(CART)
+  customerId     String      @db.ObjectId
+  fullName       String?
+  phone          String?
+  address        String?
+  city           String?
+  deliveryNotes  String?
+  paymentMethod  String      @default("cash-on-delivery")
+  subtotal       Int?
+  deliveryFee    Int?
+  total          Int?
+  placedAt       DateTime?
+  createdAt      DateTime    @default(now())
+  customer       Customer    @relation(fields: [customerId], references: [id])
+  items          OrderItem[]
+
+  @@index([customerId, status])
+}
+
+model OrderItem {
+  id        String  @id @default(auto()) @map("_id") @db.ObjectId
+  orderId   String  @db.ObjectId
+  productId String  @db.ObjectId
+  quantity  Int
+  unitPrice Int?
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, productId])
+}
