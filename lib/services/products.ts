@@ -22,6 +22,11 @@ export const catalogProductSelect = {
   description: true,
 } satisfies Prisma.ProductSelect;
 
+export const adminProductSelect = {
+  ...catalogProductSelect,
+  createdAt: true,
+} satisfies Prisma.ProductSelect;
+
 export async function listCatalogProducts() {
   return prisma.product.findMany({
     select: catalogProductSelect,
@@ -93,6 +98,7 @@ export async function listProducts(filters: ProductFilters) {
       orderBy,
       skip,
       take: filters.limit,
+      select: adminProductSelect,
     }),
     prisma.product.count({ where }),
   ]);
@@ -107,18 +113,25 @@ export async function listProducts(filters: ProductFilters) {
 }
 
 export async function createProduct(data: CreateProductInput) {
-  return prisma.product.create({ data });
+  return prisma.product.create({ data, select: adminProductSelect });
 }
 
 export async function getProduct(id: string) {
-  return prisma.product.findUnique({ where: { id } });
+  return prisma.product.findUnique({
+    where: { id },
+    select: adminProductSelect,
+  });
 }
 
 export async function updateProduct(id: string, data: UpdateProductInput) {
   if (!(await prisma.product.findUnique({ where: { id }, select: { id: true } }))) {
     throw new ApiError("Product not found", 404);
   }
-  return prisma.product.update({ where: { id }, data });
+  return prisma.product.update({
+    where: { id },
+    data,
+    select: adminProductSelect,
+  });
 }
 
 export async function deleteProduct(id: string) {
@@ -134,10 +147,13 @@ export async function deleteProduct(id: string) {
   });
   if (orderItem) {
     throw new ApiError(
-      "Product is part of existing orders. Mark it out of stock instead.",
+      "Part of existing orders. Mark it out of stock instead.",
       409,
     );
   }
 
-  return prisma.product.delete({ where: { id } });
+  return prisma.product.delete({
+    where: { id },
+    select: adminProductSelect,
+  });
 }

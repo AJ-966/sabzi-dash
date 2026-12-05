@@ -2,6 +2,7 @@ import { OrderStatus, Prisma } from "@prisma/client";
 import type { z } from "zod";
 import { ApiError } from "@/lib/api";
 import { calculateTotals } from "@/lib/pricing";
+import { getAllowedOrderTransitions } from "@/lib/order-status";
 import { prisma } from "@/lib/prisma";
 import type {
   checkoutSchema,
@@ -36,6 +37,11 @@ export const orderWithItemsSelect = {
       product: { select: { name: true, image: true } },
     },
   },
+} satisfies Prisma.OrderSelect;
+
+export const adminOrderWithItemsSelect = {
+  ...orderWithItemsSelect,
+  customer: { select: { id: true, name: true, email: true } },
 } satisfies Prisma.OrderSelect;
 
 export async function checkout(customerId: string, data: CheckoutInput) {
@@ -120,6 +126,37 @@ export async function listOrders(
   };
 }
 
+export async function listAdminOrders(filters: OrderFilters) {
+  const where: Prisma.OrderWhereInput = {
+    status: filters.status ?? { not: OrderStatus.CART },
+  };
+  const skip = (filters.page - 1) * filters.limit;
+  const [data, total] = await Promise.all([
+    prisma.order.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip,
+      take: filters.limit,
+      select: adminOrderWithItemsSelect,
+    }),
+    prisma.order.count({ where }),
+  ]);
+  return {
+    data,
+    page: filters.page,
+    limit: filters.limit,
+    total,
+    totalPages: Math.ceil(total / filters.limit),
+  };
+}
+
+export async function getAdminOrder(id: string) {
+  return prisma.order.findUnique({
+    where: { id },
+    select: adminOrderWithItemsSelect,
+  });
+}
+
 export async function listCustomerOrders(customerId: string) {
   return prisma.order.findMany({
     where: { customerId, status: { not: OrderStatus.CART } },
@@ -157,15 +194,12 @@ export async function updateOrderStatus(
     throw new ApiError("Forbidden", 403);
   }
 
-  const adminTransitions: Partial<Record<OrderStatus, OrderStatus[]>> = {
-    PENDING: ["CONFIRMED", "CANCELLED"],
-    CONFIRMED: ["OUT_FOR_DELIVERY", "CANCELLED"],
-    OUT_FOR_DELIVERY: ["DELIVERED"],
-  };
   const customerCanCancel =
-    !isAdmin && order.status === "PENDING" && nextStatus === "CANCELLED";
-  const adminCanChange = isAdmin
-    && adminTransitions[order.status]?.includes(nextStatus);
+    !isAdmin &&
+    order.status === "PENDING" &&
+    getAllowedOrderTransitions(order.status).includes(nextStatus);
+  const adminCanChange =
+    isAdmin && getAllowedOrderTransitions(order.status).includes(nextStatus);
   if (!customerCanCancel && !adminCanChange) {
     throw new ApiError(
       `Cannot change order status from ${order.status} to ${nextStatus}`,

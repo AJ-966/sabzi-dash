@@ -36,6 +36,9 @@ type InputFieldProps = SharedFieldProps & {
     | "search";
   placeholder?: string;
   maxLength?: number;
+  min?: number | string;
+  max?: number | string;
+  step?: number | string;
 };
 
 type SelectFieldProps = SharedFieldProps & {
@@ -115,6 +118,9 @@ export default function FormField(props: FormFieldProps) {
           inputMode={props.inputMode}
           placeholder={props.placeholder}
           maxLength={props.maxLength}
+          min={props.min}
+          max={props.max}
+          step={props.step}
           className={controlClass}
           aria-invalid={Boolean(props.error)}
           aria-describedby={describedBy}

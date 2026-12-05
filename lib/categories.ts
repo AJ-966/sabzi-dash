@@ -41,6 +41,7 @@ export const categoryMap: Record<PrismaCategory, Category> = {
 };
 
 export const categories = Object.values(categoryMap);
+export const categoryValues = Object.keys(categoryMap) as PrismaCategory[];
 
 export function categoryFromSlug(slug: string): PrismaCategory | undefined {
   return (Object.entries(categoryMap) as [PrismaCategory, Category][]).find(

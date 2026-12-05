@@ -45,21 +45,25 @@ Set `DATABASE_URL` and `AUTH_SECRET` in `.env` before using authentication. Cust
 | `/checkout` | Delivery form, order summary and order confirmation | Server page + Client `CheckoutForm` and Server Action |
 | `/dashboard` | Customer order list and summary | Server page |
 | `/dashboard/orders/[id]` | Customer order details and cancellation | Server page + Server Action |
+| `/admin` | Revenue, order statistics and recent orders | Server page |
+| `/admin/products` | Searchable, paginated product management | Server page + Server Actions |
+| `/admin/products/new` | Create a product | Server page + Client form + Server Action |
+| `/admin/products/[id]/edit` | Edit a product | Server page + Client form + Server Action |
+| `/admin/orders` | Filterable, paginated order management | Server page |
+| `/admin/orders/[id]` | Order, customer and delivery details; update status | Server page + Server Action |
 | `/register` | Customer registration | Server page + Server Action |
 | `/login` | Customer and admin login | Server page + Server Action |
-| `/dashboard` | Customer welcome page (login required) | Server |
-| `/admin` | Admin placeholder (admin login required) | Server |
 | not-found | Custom 404 page | Server |
 
-`loading.tsx` exists for `/shop` and `/shop/[id]`. Every page exports `metadata` (title and description).
+`loading.tsx` and `error.tsx` provide route-level feedback for the shop, cart, dashboard and admin sections.
 
 ## Project structure
 
 ```
 app/            Routes, layouts, loading and not-found pages
 components/     Reusable typed components
-data/           Mock data (products, categories, testimonials)
-lib/            Small helpers (cn, formatPrice)
+data/           Testimonials
+lib/            Helpers, Prisma client and database services
 public/         Product illustrations (SVG) and hero image
 types/          Shared TypeScript types
 ```
@@ -67,12 +71,13 @@ types/          Shared TypeScript types
 ## Server and Client Components
 
 - Pages that only display data (home, about, product detail, category) are Server Components.
-- `Navbar` reads the Auth.js session on the server; `NavbarClient` handles the mobile menu, cart count and active link.
+- `Navbar` reads the Auth.js session and database cart count on the server; `NavbarClient` handles the mobile menu and active link.
 - `ShopBrowser` is a Client Component: search text, category, stock filter and sort order are state that changes on every interaction.
 - `QuantityStepper` and `AddToCart` are Client Components for quantity controls and cart Server Actions.
 - Cart data is read from the customer's `CART` order; cart changes and checkout use Server Actions.
 - `CartView`, `CartItemRow` and `CartSummary` are Server Components with database-backed props.
 - `CheckoutForm` submits to a Server Action and displays server-side field validation; successful orders appear in the customer dashboard.
+- Every admin page and admin Server Action performs its own authorization check; product and order mutations use the shared services.
 
 ## Contribution table
 
