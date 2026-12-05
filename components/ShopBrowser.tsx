@@ -3,7 +3,9 @@
 // Client Component: the search text, category filter and sort order are state
 // that changes on every keystroke or click, so this part cannot run on the server.
 import { useMemo, useState } from "react";
-import type { Category, CategorySlug, Product } from "@/types";
+import type { Category as PrismaCategory } from "@prisma/client";
+import type { Category, Product } from "@/types";
+import { categoryFromSlug } from "@/lib/categories";
 import Button from "./Button";
 import ProductCard from "./ProductCard";
 import SearchBar from "./SearchBar";
@@ -27,7 +29,7 @@ interface ShopBrowserProps {
 
 export default function ShopBrowser({ products, categories }: ShopBrowserProps) {
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<CategorySlug | "all">("all");
+  const [category, setCategory] = useState<PrismaCategory | "all">("all");
   const [sort, setSort] = useState<SortKey>("featured");
   const [inStockOnly, setInStockOnly] = useState(false);
 
@@ -86,9 +88,12 @@ export default function ShopBrowser({ products, categories }: ShopBrowserProps) 
             <button
               key={c.slug}
               type="button"
-              aria-pressed={category === c.slug}
-              onClick={() => setCategory(c.slug)}
-              className={chipClass(category === c.slug)}
+              aria-pressed={category === categoryFromSlug(c.slug)}
+              onClick={() => {
+                const categoryValue = categoryFromSlug(c.slug);
+                if (categoryValue) setCategory(categoryValue);
+              }}
+              className={chipClass(category === categoryFromSlug(c.slug))}
             >
               {c.name}
             </button>

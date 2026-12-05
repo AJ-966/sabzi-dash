@@ -120,9 +120,24 @@ export async function listOrders(
   };
 }
 
+export async function listCustomerOrders(customerId: string) {
+  return prisma.order.findMany({
+    where: { customerId, status: { not: OrderStatus.CART } },
+    orderBy: { createdAt: "desc" },
+    select: orderWithItemsSelect,
+  });
+}
+
 export async function getOrder(id: string) {
   return prisma.order.findUnique({
     where: { id },
+    select: orderWithItemsSelect,
+  });
+}
+
+export async function getCustomerOrder(id: string, customerId: string) {
+  return prisma.order.findFirst({
+    where: { id, customerId },
     select: orderWithItemsSelect,
   });
 }

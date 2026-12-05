@@ -5,8 +5,8 @@ import Button from "@/components/Button";
 import CategoryChip from "@/components/CategoryChip";
 import Marquee from "@/components/Marquee";
 import ProductCard from "@/components/ProductCard";
-import { categories } from "@/data/categories";
-import { products } from "@/data/products";
+import { categories } from "@/lib/categories";
+import { listCatalogProducts } from "@/lib/services/products";
 import { testimonials } from "@/data/testimonials";
 
 export const metadata: Metadata = {
@@ -22,7 +22,7 @@ const steps = [
   },
   {
     title: "Check out in a minute",
-    text: "Enter your address, choose pay on delivery and confirm. No account needed.",
+    text: "Enter your address, choose pay on delivery and confirm your order.",
   },
   {
     title: "We bring it fresh",
@@ -31,7 +31,8 @@ const steps = [
 ];
 
 // Server Component: it only displays data, so it needs no client-side state.
-export default function Home() {
+export default async function Home() {
+  const products = await listCatalogProducts();
   const featured = [...products]
     .filter((p) => p.inStock)
     .sort((a, b) => b.rating - a.rating)

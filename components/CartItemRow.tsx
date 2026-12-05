@@ -1,11 +1,10 @@
-"use client";
-
 import Image from "next/image";
 import type { Product } from "@/types";
 import { formatPrice } from "@/lib/format";
-import Button from "./Button";
-import { useCart } from "./CartProvider";
+import { unitLabel } from "@/lib/labels";
+import { removeCartItemAction } from "@/app/actions/cart";
 import QuantityStepper from "./QuantityStepper";
+import SubmitButton from "./SubmitButton";
 
 interface CartItemRowProps {
   product: Product;
@@ -16,8 +15,6 @@ export default function CartItemRow({
   product,
   quantity,
 }: CartItemRowProps) {
-  const { updateQuantity, removeItem } = useCart();
-
   return (
     <article className="sticker-card grid gap-4 p-4 sm:grid-cols-[112px_1fr_auto] sm:items-center">
       <Image
@@ -30,22 +27,24 @@ export default function CartItemRow({
       <div className="flex flex-col gap-3">
         <h2 className="text-lg font-bold">{product.name}</h2>
         <p className="font-mono text-sm text-muted">
-          {formatPrice(product.price)} per {product.unit}
+          {formatPrice(product.price)} per {unitLabel(product.unit)}
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <QuantityStepper
             value={quantity}
-            onChange={(value) => updateQuantity(product.id, value)}
+            productId={product.id}
             label={`Quantity of ${product.name}`}
           />
-          <Button
-            variant="light"
-            size="sm"
-            onClick={() => removeItem(product.id)}
-            aria-label={`Remove ${product.name} from cart`}
-          >
-            Remove
-          </Button>
+          <form action={removeCartItemAction}>
+            <input type="hidden" name="productId" value={product.id} />
+            <SubmitButton
+              pendingText="Removing…"
+              className="bg-milk min-h-11 px-4 py-2 text-sm"
+              aria-label={`Remove ${product.name} from cart`}
+            >
+              Remove
+            </SubmitButton>
+          </form>
         </div>
       </div>
       <p className="font-mono text-lg font-bold sm:text-right">

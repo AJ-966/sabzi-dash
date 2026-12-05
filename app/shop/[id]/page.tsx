@@ -5,23 +5,26 @@ import { notFound } from "next/navigation";
 import AddToCart from "@/components/AddToCart";
 import Badge from "@/components/Badge";
 import ProductCard from "@/components/ProductCard";
-import { getCategory } from "@/data/categories";
-import { getProduct, getRelatedProducts, products } from "@/data/products";
+import { getCategory } from "@/lib/categories";
 import { formatPrice } from "@/lib/format";
-
-export function generateStaticParams() {
-  return products.map((p) => ({ id: p.id }));
-}
+import { unitLabel } from "@/lib/labels";
+import {
+  getCatalogProduct,
+  getRelatedCatalogProducts,
+} from "@/lib/services/products";
+import { objectIdSchema } from "@/lib/validators";
 
 export async function generateMetadata({
   params,
 }: PageProps<"/shop/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const product = getProduct(id);
+  const validId = objectIdSchema.safeParse(id);
+  if (!validId.success) return { title: "Product not found" };
+  const product = await getCatalogProduct(validId.data);
   if (!product) return { title: "Product not found" };
   return {
     title: product.name,
-    description: `${product.description} ${formatPrice(product.price)} per ${product.unit}.`,
+    description: `${product.description} ${formatPrice(product.price)} per ${unitLabel(product.unit)}.`,
   };
 }
 
@@ -29,11 +32,13 @@ export async function generateMetadata({
 // Only the AddToCart control inside it is a Client Component.
 export default async function ProductPage({ params }: PageProps<"/shop/[id]">) {
   const { id } = await params;
-  const product = getProduct(id);
+  const validId = objectIdSchema.safeParse(id);
+  if (!validId.success) notFound();
+  const product = await getCatalogProduct(validId.data);
   if (!product) notFound();
 
   const category = getCategory(product.category);
-  const related = getRelatedProducts(product);
+  const related = await getRelatedCatalogProducts(product.category, product.id);
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-6 py-10">
@@ -84,7 +89,7 @@ export default async function ProductPage({ params }: PageProps<"/shop/[id]">) {
               {formatPrice(product.price)}
             </span>
             <span className="font-mono text-sm text-muted">
-              per {product.unit}
+              per {unitLabel(product.unit)}
             </span>
           </p>
 

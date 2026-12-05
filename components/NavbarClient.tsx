@@ -6,7 +6,6 @@ import { useState } from "react";
 import { cn } from "@/lib/cn";
 import SubmitButton from "@/components/SubmitButton";
 import { logout } from "@/app/actions/auth";
-import { useCart } from "./CartProvider";
 
 interface NavLink {
   href: string;
@@ -15,6 +14,7 @@ interface NavLink {
 
 interface NavbarClientProps {
   sessionUser: { name: string; role: "CUSTOMER" | "ADMIN" } | null;
+  totalItems: number;
 }
 
 const links: NavLink[] = [
@@ -23,11 +23,9 @@ const links: NavLink[] = [
   { href: "/about", label: "About" },
 ];
 
-export default function NavbarClient({ sessionUser }: NavbarClientProps) {
+export default function NavbarClient({ sessionUser, totalItems }: NavbarClientProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const { totalItems } = useCart();
-
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
   const accountHref = sessionUser?.role === "ADMIN" ? "/admin" : "/dashboard";

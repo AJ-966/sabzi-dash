@@ -1,11 +1,18 @@
-"use client";
-
 import { formatPrice } from "@/lib/format";
-import { useCart } from "./CartProvider";
 
-export default function CartSummary() {
-  const { subtotal, totalItems } = useCart();
-  const delivery = totalItems === 0 ? 0 : subtotal > 2000 ? 0 : 150;
+interface CartSummaryProps {
+  subtotal: number;
+  deliveryFee: number;
+  total: number;
+  totalItems: number;
+}
+
+export default function CartSummary({
+  subtotal,
+  deliveryFee,
+  total,
+  totalItems,
+}: CartSummaryProps) {
 
   return (
     <section
@@ -23,15 +30,15 @@ export default function CartSummary() {
         <div className="flex justify-between gap-4">
           <dt>Delivery</dt>
           <dd className="font-mono">
-            {delivery === 0 && totalItems > 0 ? "Free" : formatPrice(delivery)}
+            {deliveryFee === 0 && totalItems > 0 ? "Free" : formatPrice(deliveryFee)}
           </dd>
         </div>
         <div className="flex justify-between gap-4 border-t-2 border-dashed border-ink pt-3 font-bold">
           <dt>Total</dt>
-          <dd className="font-mono">{formatPrice(subtotal + delivery)}</dd>
+          <dd className="font-mono">{formatPrice(total)}</dd>
         </div>
       </dl>
-      {totalItems > 0 && subtotal <= 2000 && (
+      {totalItems > 0 && deliveryFee > 0 && (
         <p className="text-sm text-muted">
           Free delivery on orders over {formatPrice(2000)}.
         </p>

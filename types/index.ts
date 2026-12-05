@@ -1,3 +1,5 @@
+import type { Category as PrismaCategory, Unit as PrismaUnit } from "@prisma/client";
+
 export type CategorySlug =
   | "fruits"
   | "vegetables"
@@ -16,14 +18,12 @@ export interface Category {
   tint: Tint;
 }
 
-export type Unit = "kg" | "dozen" | "litre" | "bunch" | "pack" | "piece";
-
 export interface Product {
   id: string;
   name: string;
-  category: CategorySlug;
+  category: PrismaCategory;
   price: number; // PKR per unit
-  unit: Unit;
+  unit: PrismaUnit;
   image: string; // path under /public
   rating: number; // 0 to 5
   inStock: boolean;

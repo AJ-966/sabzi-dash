@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { categories } from "@/data/categories";
+import { categories } from "@/lib/categories";
 
 const companyLinks = [
   { href: "/about", label: "About us" },

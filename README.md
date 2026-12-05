@@ -13,7 +13,7 @@
 
 ## About the app
 
-Sabzi Dash is a grocery delivery storefront for Pakistani cities, with prices in PKR. Shoppers browse fresh produce, dairy, bakery, meat and pantry items by aisle, search, filter and sort the catalogue, and view details for each product. The catalogue uses mock data; customer and admin accounts are stored in MongoDB through Prisma.
+Sabzi Dash is a grocery delivery storefront for Pakistani cities, with prices in PKR. Shoppers browse fresh produce, dairy, bakery, meat and pantry items by aisle, search, filter and sort the catalogue, and view details for each product. The catalogue, customer carts and orders are stored in MongoDB through Prisma.
 
 The name comes from *sabzi* (vegetables) and *mandi* (the wholesale market where the day's freshest produce arrives).
 
@@ -41,8 +41,10 @@ Set `DATABASE_URL` and `AUTH_SECRET` in `.env` before using authentication. Cust
 | `/shop/[id]` | Product detail, quantity picker, related products. Unknown id gives 404 | Dynamic, Server |
 | `/categories/[slug]` | Products in one aisle. Unknown slug gives 404 | Dynamic, Server |
 | `/about` | Story, values, delivery zones, FAQ | Server |
-| `/cart` | Cart items, quantity controls, delivery and total summary | Server page + Client `CartView` |
-| `/checkout` | Delivery form, order summary and order confirmation | Server page + Client `CheckoutView` |
+| `/cart` | Cart items, quantity controls, delivery and total summary | Server page + Server Components and Server Actions |
+| `/checkout` | Delivery form, order summary and order confirmation | Server page + Client `CheckoutForm` and Server Action |
+| `/dashboard` | Customer order list and summary | Server page |
+| `/dashboard/orders/[id]` | Customer order details and cancellation | Server page + Server Action |
 | `/register` | Customer registration | Server page + Server Action |
 | `/login` | Customer and admin login | Server page + Server Action |
 | `/dashboard` | Customer welcome page (login required) | Server |
@@ -67,9 +69,10 @@ types/          Shared TypeScript types
 - Pages that only display data (home, about, product detail, category) are Server Components.
 - `Navbar` reads the Auth.js session on the server; `NavbarClient` handles the mobile menu, cart count and active link.
 - `ShopBrowser` is a Client Component: search text, category, stock filter and sort order are state that changes on every interaction.
-- `QuantityStepper` and `AddToCart` are Client Components: they hold the chosen quantity and handle button clicks.
-- `CartProvider`, `CartView` and `CartItemRow` are Client Components for in-memory cart state and interactive quantity controls.
-- `CheckoutView`, `CheckoutForm` and `Modal` are Client Components for controlled validation, order submission and accessible confirmation.
+- `QuantityStepper` and `AddToCart` are Client Components for quantity controls and cart Server Actions.
+- Cart data is read from the customer's `CART` order; cart changes and checkout use Server Actions.
+- `CartView`, `CartItemRow` and `CartSummary` are Server Components with database-backed props.
+- `CheckoutForm` submits to a Server Action and displays server-side field validation; successful orders appear in the customer dashboard.
 
 ## Contribution table
 

@@ -2,8 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Product } from "@/types";
-import { getCategory } from "@/data/categories";
+import { categoryToSlug, getCategory } from "@/lib/categories";
 import { formatPrice } from "@/lib/format";
+import { unitLabel } from "@/lib/labels";
 import { cn } from "@/lib/cn";
 import Badge from "./Badge";
 import Button from "./Button";
@@ -33,7 +34,7 @@ export default function ProductCard({
   footer,
   className,
 }: ProductCardProps) {
-  const category = getCategory(product.category);
+  const category = getCategory(categoryToSlug(product.category));
   const href = `/shop/${product.id}`;
 
   return (
@@ -76,7 +77,7 @@ export default function ProductCard({
           </Link>
         </h3>
         <p className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted">
-          <span>per {product.unit}</span>
+          <span>per {unitLabel(product.unit)}</span>
           <span aria-hidden>·</span>
           <span>{product.rating.toFixed(1)} rating</span>
           {product.organic && <Badge tone="pista">Organic</Badge>}

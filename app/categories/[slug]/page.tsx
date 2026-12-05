@@ -3,13 +3,8 @@ import { notFound } from "next/navigation";
 import Button from "@/components/Button";
 import CategoryChip from "@/components/CategoryChip";
 import ProductCard from "@/components/ProductCard";
-import { categories, getCategory } from "@/data/categories";
-import { getProductsByCategory } from "@/data/products";
-
-// Pre-render one page per category at build time.
-export function generateStaticParams() {
-  return categories.map((c) => ({ slug: c.slug }));
-}
+import { categories, categoryFromSlug, getCategory } from "@/lib/categories";
+import { getCatalogProductsByCategory } from "@/lib/services/products";
 
 export async function generateMetadata({
   params,
@@ -30,7 +25,9 @@ export default async function CategoryPage({
   const category = getCategory(slug);
   if (!category) notFound();
 
-  const items = getProductsByCategory(category.slug);
+  const categoryValue = categoryFromSlug(slug);
+  if (!categoryValue) notFound();
+  const items = await getCatalogProductsByCategory(categoryValue);
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-10">

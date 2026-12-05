@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import ShopBrowser from "@/components/ShopBrowser";
-import { categories } from "@/data/categories";
-import { products } from "@/data/products";
+import { categories } from "@/lib/categories";
+import { listCatalogProducts } from "@/lib/services/products";
 
 export const metadata: Metadata = {
   title: "Shop",
@@ -11,7 +11,9 @@ export const metadata: Metadata = {
 
 // Server Component: renders the page shell and hands the data to the
 // interactive ShopBrowser Client Component.
-export default function ShopPage() {
+export default async function ShopPage() {
+  const products = await listCatalogProducts();
+
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-10">
       <header className="flex flex-col gap-2">

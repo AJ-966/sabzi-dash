@@ -40,6 +40,14 @@ export async function getCart(customerId: string) {
   return { items, ...calculateTotals(subtotal) };
 }
 
+export async function getCartItemCount(customerId: string) {
+  const cart = await prisma.order.findFirst({
+    where: { customerId, status: "CART" },
+    select: { items: { select: { quantity: true } } },
+  });
+  return cart?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
+}
+
 export async function addCartItem(
   customerId: string,
   productId: string,

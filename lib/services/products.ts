@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import type { Category } from "@prisma/client";
 import { ApiError } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
 import type {
@@ -7,6 +8,54 @@ import type {
   updateProductSchema,
 } from "@/lib/validators";
 import type { z } from "zod";
+
+export const catalogProductSelect = {
+  id: true,
+  name: true,
+  category: true,
+  price: true,
+  unit: true,
+  image: true,
+  rating: true,
+  inStock: true,
+  organic: true,
+  description: true,
+} satisfies Prisma.ProductSelect;
+
+export async function listCatalogProducts() {
+  return prisma.product.findMany({
+    select: catalogProductSelect,
+    orderBy: { createdAt: "desc" },
+  });
+}
+
+export async function getCatalogProduct(id: string) {
+  return prisma.product.findUnique({
+    where: { id },
+    select: catalogProductSelect,
+  });
+}
+
+export async function getCatalogProductsByCategory(category: Category) {
+  return prisma.product.findMany({
+    where: { category },
+    select: catalogProductSelect,
+    orderBy: { createdAt: "desc" },
+  });
+}
+
+export async function getRelatedCatalogProducts(
+  category: Category,
+  productId: string,
+  limit = 4,
+) {
+  return prisma.product.findMany({
+    where: { category, id: { not: productId } },
+    select: catalogProductSelect,
+    orderBy: { rating: "desc" },
+    take: limit,
+  });
+}
 
 type ProductFilters = z.infer<typeof productQuerySchema>;
 type CreateProductInput = z.infer<typeof createProductSchema>;
