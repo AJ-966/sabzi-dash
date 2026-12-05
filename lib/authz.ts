@@ -48,3 +48,14 @@ export async function requireApiAdmin(): Promise<ApiAuthorization> {
   }
   return result;
 }
+
+export async function requireApiCustomer(): Promise<ApiAuthorization> {
+  const result = await requireApiUser();
+  if (result.error) return result;
+  if (result.session.user.role !== "CUSTOMER") {
+    return {
+      error: NextResponse.json({ error: "Forbidden" }, { status: 403 }),
+    };
+  }
+  return result;
+}

@@ -1,5 +1,90 @@
 import { z } from "zod";
 
+export const objectIdSchema = z
+  .string()
+  .regex(/^[a-fA-F0-9]{24}$/, "Invalid id");
+
+const categorySchema = z.enum([
+  "FRUITS",
+  "VEGETABLES",
+  "DAIRY_EGGS",
+  "BAKERY",
+  "MEAT_FISH",
+  "PANTRY",
+]);
+
+const unitSchema = z.enum(["KG", "DOZEN", "LITRE", "BUNCH", "PACK", "PIECE"]);
+
+export const productQuerySchema = z.object({
+  q: z.string().trim().optional(),
+  category: categorySchema.optional(),
+  inStock: z.enum(["true"]).optional(),
+  organic: z.enum(["true"]).optional(),
+  sort: z.enum(["price-asc", "price-desc", "rating", "name"]).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(12),
+});
+
+export const createProductSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  category: categorySchema,
+  price: z.number().int().nonnegative(),
+  unit: unitSchema,
+  image: z.string().trim().min(1),
+  rating: z.number().min(0).max(5),
+  inStock: z.boolean(),
+  organic: z.boolean(),
+  description: z.string().trim().min(1),
+});
+
+export const updateProductSchema = createProductSchema
+  .partial()
+  .refine((value) => Object.keys(value).length > 0, {
+    message: "At least one product field is required",
+  });
+
+export const addCartItemSchema = z.object({
+  productId: objectIdSchema,
+  quantity: z.number().int(),
+});
+
+export const updateCartItemSchema = z.object({
+  quantity: z.number().int().min(1).max(20),
+});
+
+export const checkoutSchema = z.object({
+  fullName: z.string().trim().min(3),
+  phone: z.string().regex(/^03\d{2}-?\d{7}$/, "Enter a valid Pakistani mobile number"),
+  address: z.string().trim().min(10),
+  city: z.enum(["Lahore", "Karachi", "Islamabad"]),
+  deliveryNotes: z.string().trim().optional(),
+  paymentMethod: z.literal("cash-on-delivery"),
+});
+
+export const orderListQuerySchema = z.object({
+  status: z.enum([
+    "CART",
+    "PENDING",
+    "CONFIRMED",
+    "OUT_FOR_DELIVERY",
+    "DELIVERED",
+    "CANCELLED",
+  ]).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(12),
+});
+
+export const updateOrderStatusSchema = z.object({
+  status: z.enum([
+    "CART",
+    "PENDING",
+    "CONFIRMED",
+    "OUT_FOR_DELIVERY",
+    "DELIVERED",
+    "CANCELLED",
+  ]),
+});
+
 const emailSchema = z
   .string()
   .trim()

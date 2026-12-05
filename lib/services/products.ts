@@ -1,0 +1,94 @@
+import { Prisma } from "@prisma/client";
+import { ApiError } from "@/lib/api";
+import { prisma } from "@/lib/prisma";
+import type {
+  createProductSchema,
+  productQuerySchema,
+  updateProductSchema,
+} from "@/lib/validators";
+import type { z } from "zod";
+
+type ProductFilters = z.infer<typeof productQuerySchema>;
+type CreateProductInput = z.infer<typeof createProductSchema>;
+type UpdateProductInput = z.infer<typeof updateProductSchema>;
+
+export async function listProducts(filters: ProductFilters) {
+  const where: Prisma.ProductWhereInput = {
+    ...(filters.category ? { category: filters.category } : {}),
+    ...(filters.inStock ? { inStock: true } : {}),
+    ...(filters.organic ? { organic: true } : {}),
+    ...(filters.q
+      ? {
+          OR: [
+            { name: { contains: filters.q, mode: "insensitive" } },
+            { description: { contains: filters.q, mode: "insensitive" } },
+          ],
+        }
+      : {}),
+  };
+  const orderBy: Prisma.ProductOrderByWithRelationInput =
+    filters.sort === "price-asc"
+      ? { price: "asc" }
+      : filters.sort === "price-desc"
+        ? { price: "desc" }
+        : filters.sort === "rating"
+          ? { rating: "desc" }
+          : filters.sort === "name"
+            ? { name: "asc" }
+            : { createdAt: "desc" };
+  const skip = (filters.page - 1) * filters.limit;
+
+  const [data, total] = await Promise.all([
+    prisma.product.findMany({
+      where,
+      orderBy,
+      skip,
+      take: filters.limit,
+    }),
+    prisma.product.count({ where }),
+  ]);
+
+  return {
+    data,
+    page: filters.page,
+    limit: filters.limit,
+    total,
+    totalPages: Math.ceil(total / filters.limit),
+  };
+}
+
+export async function createProduct(data: CreateProductInput) {
+  return prisma.product.create({ data });
+}
+
+export async function getProduct(id: string) {
+  return prisma.product.findUnique({ where: { id } });
+}
+
+export async function updateProduct(id: string, data: UpdateProductInput) {
+  if (!(await prisma.product.findUnique({ where: { id }, select: { id: true } }))) {
+    throw new ApiError("Product not found", 404);
+  }
+  return prisma.product.update({ where: { id }, data });
+}
+
+export async function deleteProduct(id: string) {
+  const product = await prisma.product.findUnique({
+    where: { id },
+    select: { id: true },
+  });
+  if (!product) throw new ApiError("Product not found", 404);
+
+  const orderItem = await prisma.orderItem.findFirst({
+    where: { productId: id },
+    select: { id: true },
+  });
+  if (orderItem) {
+    throw new ApiError(
+      "Product is part of existing orders. Mark it out of stock instead.",
+      409,
+    );
+  }
+
+  return prisma.product.delete({ where: { id } });
+}

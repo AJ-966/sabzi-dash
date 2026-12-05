@@ -1,0 +1,123 @@
+@baseUrl = http://localhost:3000
+@adminCookie = authjs.session-token=REPLACE_WITH_ADMIN_SESSION_TOKEN
+@customerCookie = authjs.session-token=REPLACE_WITH_CUSTOMER_SESSION_TOKEN
+@productId = 0123456789abcdef01234567
+@orderId = 0123456789abcdef01234567
+@anotherCustomersOrderId = 1123456789abcdef01234567
+@unknownId = ffffffffffffffffffffffff
+
+### GET /api/products (public)
+GET {{baseUrl}}/api/products?q=apple&category=FRUITS&inStock=true&organic=true&sort=price-asc&page=1&limit=12
+
+### POST /api/products (admin)
+POST {{baseUrl}}/api/products
+Cookie: {{adminCookie}}
+Content-Type: application/json
+
+{
+  "name": "Organic Apples",
+  "category": "FRUITS",
+  "price": 450,
+  "unit": "KG",
+  "image": "/products/kashmiri-apples.svg",
+  "rating": 4.8,
+  "inStock": true,
+  "organic": true,
+  "description": "Fresh organic apples."
+}
+
+### GET /api/products/[id] (public)
+GET {{baseUrl}}/api/products/{{productId}}
+
+### PATCH /api/products/[id] (admin)
+PATCH {{baseUrl}}/api/products/{{productId}}
+Cookie: {{adminCookie}}
+Content-Type: application/json
+
+{
+  "price": 475,
+  "inStock": true
+}
+
+### DELETE /api/products/[id] (admin)
+DELETE {{baseUrl}}/api/products/{{productId}}
+Cookie: {{adminCookie}}
+
+### GET /api/cart (customer)
+GET {{baseUrl}}/api/cart
+Cookie: {{customerCookie}}
+
+### POST /api/cart/items (customer)
+POST {{baseUrl}}/api/cart/items
+Cookie: {{customerCookie}}
+Content-Type: application/json
+
+{
+  "productId": "{{productId}}",
+  "quantity": 2
+}
+
+### PATCH /api/cart/items/[productId] (customer)
+PATCH {{baseUrl}}/api/cart/items/{{productId}}
+Cookie: {{customerCookie}}
+Content-Type: application/json
+
+{
+  "quantity": 3
+}
+
+### DELETE /api/cart/items/[productId] (customer)
+DELETE {{baseUrl}}/api/cart/items/{{productId}}
+Cookie: {{customerCookie}}
+
+### POST /api/orders (customer checkout)
+POST {{baseUrl}}/api/orders
+Cookie: {{customerCookie}}
+Content-Type: application/json
+
+{
+  "fullName": "Test Customer",
+  "phone": "0300-1234567",
+  "address": "123 Test Street, Gulberg",
+  "city": "Lahore",
+  "deliveryNotes": "Call on arrival",
+  "paymentMethod": "cash-on-delivery"
+}
+
+### GET /api/orders (customer's orders)
+GET {{baseUrl}}/api/orders?page=1&limit=12
+Cookie: {{customerCookie}}
+
+### GET /api/orders/[id] (owner or admin)
+GET {{baseUrl}}/api/orders/{{orderId}}
+Cookie: {{customerCookie}}
+
+### PATCH /api/orders/[id] (admin status transition)
+PATCH {{baseUrl}}/api/orders/{{orderId}}
+Cookie: {{adminCookie}}
+Content-Type: application/json
+
+{
+  "status": "CONFIRMED"
+}
+
+### GET /api/admin/stats (admin)
+GET {{baseUrl}}/api/admin/stats
+Cookie: {{adminCookie}}
+
+### Failure: no login (401)
+GET {{baseUrl}}/api/cart
+
+### Failure: customer on an admin route (403)
+GET {{baseUrl}}/api/admin/stats
+Cookie: {{customerCookie}}
+
+### Failure: another customer's order (403)
+GET {{baseUrl}}/api/orders/{{anotherCustomersOrderId}}
+Cookie: {{customerCookie}}
+
+### Failure: malformed id (400)
+GET {{baseUrl}}/api/products/not-an-object-id
+
+### Failure: unknown id (404)
+GET {{baseUrl}}/api/products/{{unknownId}}
