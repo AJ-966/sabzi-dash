@@ -2,11 +2,15 @@ import Link from "next/link";
 import Badge from "@/components/Badge";
 import { formatPrice } from "@/lib/format";
 import { requireAdmin } from "@/lib/authz";
+import { listTopRiders } from "@/lib/services/riders";
 import { getAdminStats } from "@/lib/services/stats";
 
 export default async function AdminPage() {
   await requireAdmin("/admin");
-  const stats = await getAdminStats();
+  const [stats, topRiders] = await Promise.all([
+    getAdminStats(),
+    listTopRiders(5),
+  ]);
   const statCards = [
     { label: "Net revenue", value: formatPrice(stats.netRevenue) },
     { label: "Delivered revenue", value: formatPrice(stats.deliveredRevenue) },
@@ -105,6 +109,39 @@ export default async function AdminPage() {
           </div>
         </section>
       </div>
+
+      <section className="sticker-card flex flex-col gap-4 p-5">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-display text-xl font-bold">Top riders</h2>
+          <Link href="/admin/riders" className="font-bold text-berry hover:underline">
+            Manage riders
+          </Link>
+        </div>
+        {topRiders.length ? (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[420px] text-left text-sm">
+              <thead>
+                <tr className="border-b-2 border-ink">
+                  <th scope="col" className="py-2">Rider</th>
+                  <th scope="col" className="py-2">Email</th>
+                  <th scope="col" className="py-2 text-right">Total orders</th>
+                </tr>
+              </thead>
+              <tbody>
+                {topRiders.map((rider) => (
+                  <tr key={rider.id} className="border-b border-dashed border-ink/40 last:border-0">
+                    <th scope="row" className="py-2 font-medium">{rider.name}</th>
+                    <td className="py-2">{rider.email}</td>
+                    <td className="py-2 text-right font-mono">{rider.totalOrders}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="text-sm text-muted">No riders have been added yet.</p>
+        )}
+      </section>
 
       <section className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">

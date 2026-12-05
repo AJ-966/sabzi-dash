@@ -35,6 +35,9 @@ export default async function AdminOrderDetailPage({
         </div>
         <Badge tone="light">{order.status.replaceAll("_", " ")}</Badge>
       </header>
+      <p className="text-sm text-muted">
+        Rider: <span className="font-bold text-ink">{order.rider?.name ?? "Not taken yet"}</span>
+      </p>
 
       <section aria-label="Order items" className="flex flex-col gap-3">
         {order.items.map((item) => (

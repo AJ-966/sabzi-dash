@@ -42,6 +42,7 @@ export const orderWithItemsSelect = {
 export const adminOrderWithItemsSelect = {
   ...orderWithItemsSelect,
   customer: { select: { id: true, name: true, email: true } },
+  rider: { select: { id: true, name: true } },
 } satisfies Prisma.OrderSelect;
 
 export async function checkout(customerId: string, data: CheckoutInput) {
@@ -181,9 +182,13 @@ export async function getCustomerOrder(id: string, customerId: string) {
 
 export async function updateOrderStatus(
   id: string,
-  actor: { id: string; role: "CUSTOMER" | "RIDER" },
+  actor: { id: string; role: "CUSTOMER" | "ADMIN" | "RIDER" },
   nextStatus: OrderStatus,
 ) {
+  if (actor.role === "ADMIN") {
+    throw new ApiError("Only riders can change order status", 403);
+  }
+
   const order = await prisma.order.findUnique({
     where: { id },
     select: { id: true, customerId: true, riderId: true, status: true },

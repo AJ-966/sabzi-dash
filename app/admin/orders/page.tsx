@@ -77,11 +77,12 @@ export default async function AdminOrdersPage({
 
       {result.data.length ? (
         <div className="overflow-x-auto rounded-2xl border-2 border-ink bg-milk">
-          <table className="w-full min-w-[720px] text-left text-sm">
+          <table className="w-full min-w-[820px] text-left text-sm">
             <thead className="border-b-2 border-ink bg-pista">
               <tr>
                 <th scope="col" className="p-3">Order number</th>
                 <th scope="col" className="p-3">Customer</th>
+                <th scope="col" className="p-3">Rider</th>
                 <th scope="col" className="p-3">Date</th>
                 <th scope="col" className="p-3">Status</th>
                 <th scope="col" className="p-3 text-right">Total</th>
@@ -96,6 +97,7 @@ export default async function AdminOrdersPage({
                     </Link>
                   </th>
                   <td className="p-3">{order.customer.name}</td>
+                  <td className="p-3">{order.rider?.name ?? "Not taken yet"}</td>
                   <td className="p-3">{order.createdAt.toLocaleDateString()}</td>
                   <td className="p-3">
                     <Badge tone="light">{order.status.replaceAll("_", " ")}</Badge>

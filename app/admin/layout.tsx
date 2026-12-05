@@ -7,6 +7,7 @@ const adminLinks = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/products", label: "Products" },
   { href: "/admin/orders", label: "Orders" },
+  { href: "/admin/riders", label: "Riders" },
 ];
 
 export default async function AdminLayout({

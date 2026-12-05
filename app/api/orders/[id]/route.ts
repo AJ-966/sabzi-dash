@@ -39,7 +39,10 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     const authorization = await requireApiUser();
     if (authorization.error) return authorization.error;
     if (authorization.session.user.role === "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json(
+        { error: "Only riders can change order status" },
+        { status: 403 },
+      );
     }
     const { id } = await params;
     const validId = objectIdSchema.parse(id);

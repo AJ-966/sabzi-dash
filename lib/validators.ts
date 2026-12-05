@@ -138,6 +138,41 @@ export const registerSchema = z
     message: "Passwords do not match",
   });
 
+const riderPasswordSchema = z
+  .string()
+  .min(8, "Password must be at least 8 characters")
+  .max(128, "Password must be 128 characters or fewer")
+  .regex(/[A-Za-z]/, "Password must include at least one letter")
+  .regex(/\d/, "Password must include at least one number");
+
+export const createRiderSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(3, "Name must be at least 3 characters")
+    .max(60, "Name must be 60 characters or fewer"),
+  email: emailSchema,
+  password: riderPasswordSchema,
+});
+
+export const createRiderFormSchema = createRiderSchema
+  .extend({ confirmPassword: z.string().min(1, "Please confirm your password") })
+  .refine((values) => values.password === values.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match",
+  });
+
+export const resetRiderPasswordSchema = z.object({
+  password: riderPasswordSchema,
+});
+
+export const resetRiderPasswordFormSchema = resetRiderPasswordSchema
+  .extend({ confirmPassword: z.string().min(1, "Please confirm your password") })
+  .refine((values) => values.password === values.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match",
+  });
+
 export const loginSchema = z.object({
   email: emailSchema,
   password: z.string().min(1, "Password is required").max(128),

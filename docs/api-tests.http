@@ -4,6 +4,7 @@
 @productId = 0123456789abcdef01234567
 @orderId = 0123456789abcdef01234567
 @anotherCustomersOrderId = 1123456789abcdef01234567
+@riderId = 2123456789abcdef01234567
 @unknownId = ffffffffffffffffffffffff
 
 ### GET /api/products (public)
@@ -92,13 +93,37 @@ Cookie: {{customerCookie}}
 GET {{baseUrl}}/api/orders/{{orderId}}
 Cookie: {{customerCookie}}
 
-### PATCH /api/orders/[id] (admin status transition)
+### PATCH /api/orders/[id] (admin is forbidden from changing status)
 PATCH {{baseUrl}}/api/orders/{{orderId}}
 Cookie: {{adminCookie}}
 Content-Type: application/json
 
 {
   "status": "CONFIRMED"
+}
+
+### GET /api/riders (admin)
+GET {{baseUrl}}/api/riders
+Cookie: {{adminCookie}}
+
+### POST /api/riders (admin)
+POST {{baseUrl}}/api/riders
+Cookie: {{adminCookie}}
+Content-Type: application/json
+
+{
+  "name": "Test Rider",
+  "email": "rider@example.com",
+  "password": "riderpass123"
+}
+
+### PATCH /api/riders/[id] (admin resets password)
+PATCH {{baseUrl}}/api/riders/{{riderId}}
+Cookie: {{adminCookie}}
+Content-Type: application/json
+
+{
+  "password": "newpass123"
 }
 
 ### GET /api/admin/stats (admin)
