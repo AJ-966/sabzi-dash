@@ -256,10 +256,8 @@ async function main() {
       data: {
         orderNumber: nextOrderNumber(),
         status: plan.status,
-        customer: { connect: { id: customer.id } },
-        ...(assignedRider
-          ? { rider: { connect: { id: assignedRider.id } } }
-          : {}),
+        customerId: customer.id,
+        riderId: assignedRider?.id ?? null,
         fullName: customer.name,
         phone: customer.phone,
         address: `${100 + plan.customerIndex} ${customer.name.split(" ")[0]} Street`,
@@ -300,7 +298,8 @@ async function main() {
     data: {
       orderNumber: nextOrderNumber(),
       status: "CART",
-      customer: { connect: { id: customers[0].id } },
+      customerId: customers[0].id,
+      riderId: null,
       items: {
         create: [
           {

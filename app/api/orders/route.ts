@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { handleApiError, readJson } from "@/lib/api";
 import { requireApiCustomer, requireApiUser } from "@/lib/authz";
-import { checkout, listOrders } from "@/lib/services/orders";
+import {
+  checkout,
+  listOrders,
+  listRiderOrders,
+} from "@/lib/services/orders";
 import {
   checkoutSchema,
   orderListQuerySchema,
@@ -11,9 +15,6 @@ export async function GET(request: Request) {
   try {
     const authorization = await requireApiUser();
     if (authorization.error) return authorization.error;
-    if (authorization.session.user.role === "RIDER") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
     const searchParams = new URL(request.url).searchParams;
     const filters = orderListQuerySchema.parse({
       status: searchParams.get("status") ?? undefined,
@@ -21,12 +22,14 @@ export async function GET(request: Request) {
       limit: searchParams.get("limit") ?? undefined,
     });
     return NextResponse.json(
-      await listOrders(
-        authorization.session.user.role === "ADMIN"
-          ? undefined
-          : authorization.session.user.id,
-        filters,
-      ),
+      authorization.session.user.role === "RIDER"
+        ? await listRiderOrders(authorization.session.user.id, filters)
+        : await listOrders(
+            authorization.session.user.role === "ADMIN"
+              ? undefined
+              : authorization.session.user.id,
+            filters,
+          ),
     );
   } catch (error) {
     return handleApiError(error);

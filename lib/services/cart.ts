@@ -67,7 +67,7 @@ export async function addCartItem(
   });
   if (!cart) {
     cart = await prisma.order.create({
-      data: { customerId, orderNumber: generateOrderNumber() },
+      data: { customerId, orderNumber: generateOrderNumber(), riderId: null },
       select: { id: true },
     });
   }

@@ -4,7 +4,7 @@ const transitions: Record<OrderStatus, readonly OrderStatus[]> = {
   CART: [],
   PENDING: ["CONFIRMED", "CANCELLED"],
   CONFIRMED: ["OUT_FOR_DELIVERY", "CANCELLED"],
-  OUT_FOR_DELIVERY: ["DELIVERED"],
+  OUT_FOR_DELIVERY: ["DELIVERED", "CANCELLED"],
   DELIVERED: [],
   CANCELLED: [],
 };

@@ -86,10 +86,11 @@ are stored in PKR, and delivery is available in Lahore, Karachi and Islamabad.
 | Customer | `ayesha@example.com` | `Customer@12345` |
 | Rider | `rider1@sabzidash.pk` | `Rider@12345` |
 
-The seed also creates two additional customer demo accounts. Customer
-registration always creates a Customer, never an Admin or Rider. Admin and
-Rider accounts are created only by the seed script. Set `SEED_RIDER_PASSWORD`
-to override the demo rider password.
+The seed also creates two additional customer demo accounts and a second rider
+account, `rider2@sabzidash.pk`, with the same demo password. Customer
+registration always creates a Customer, never an Admin or Rider. Admin accounts
+are seeded only; Rider accounts may be seeded or created by an Admin. Set
+`SEED_RIDER_PASSWORD` to override the demo rider password.
 
 ## Data models
 
@@ -100,13 +101,15 @@ ObjectIds represented as 24-character hexadecimal strings.
 |---|---|
 | `Customer` | Customer profile, unique email, bcrypt `passwordHash`, role and creation date. One Customer has many Orders. |
 | `Admin` | Admin username, unique email, bcrypt `passwordHash`, role and creation date. Admin accounts are seeded only. |
-| `Rider` | Rider name, unique email, bcrypt `passwordHash`, role, assigned-order count and creation date. One Rider has many Orders. |
+| `Rider` | Rider name, unique email, bcrypt `passwordHash`, `RIDER` role, `totalOrders` count and creation date. One Rider has many assigned Orders through `Order.riderId`. |
 | `Product` | Grocery catalogue entry with category, PKR price, unit, image, rating and availability details. |
 | `Order` | Cart or placed order, delivery details, totals, status and optional assigned Rider. Each Order belongs to one Customer and may belong to one Rider; it has many OrderItems. |
 | `OrderItem` | Product and quantity in an Order, with the unit price captured at checkout. Each OrderItem belongs to one Order and one Product. |
 
 Customer, Admin and Rider are separate models, and each model stores its own
-role. Their emails must be unique across all three models. `Customer.orders`
+role (`CUSTOMER`, `ADMIN` or `RIDER`). Their emails must be unique across all
+three models. A Rider's `totalOrders` increases once when that rider claims an
+available order. `Customer.orders`
 and `Order.customer`, and `Rider.orders` and `Order.rider`, form one-to-many
 relations. Orders and Products have a many-to-many relation through
 `OrderItem`; the join model also stores quantity and the checkout unit price.
@@ -138,15 +141,20 @@ migrations.
 | Admin | `/admin/products/[id]/edit` | Update a product |
 | Admin | `/admin/orders` | Filter and review orders |
 | Admin | `/admin/orders/[id]` | Read order details |
-| Rider | `/rider` | Rider placeholder |
+| Rider | `/rider` | Available orders, active deliveries, delivery actions and recent history |
 
 The proxy redirects signed-out visitors from protected pages to `/login` with a
 `callbackUrl`. It also routes signed-in users away from login and registration,
 redirects riders to `/rider`, and blocks cross-role access. Route Handlers and
 Server Actions repeat authorization checks on the server; the proxy is not the
 only check. Customers can use their cart and dashboard; only riders can access
-`/rider` or change order status. Admins can review orders but cannot change
-their status. Customers can still cancel their own PENDING orders.
+`/rider`; riders cannot access storefront or cart routes or add items to a cart.
+Riders can atomically claim unassigned PENDING orders, moving them to CONFIRMED.
+They can move their own CONFIRMED orders to OUT_FOR_DELIVERY or CANCELLED, and
+their own OUT_FOR_DELIVERY orders to DELIVERED or CANCELLED. A claim increments
+the rider's `totalOrders` count exactly once. Customers can still cancel their
+own PENDING orders. Admins can review orders but can no longer change their
+status.
 
 ## API endpoints
 
@@ -166,10 +174,11 @@ successful creation uses 201.
 | `POST` | `/api/cart/items` | Customer | Add a product to the cart |
 | `PATCH` | `/api/cart/items/[productId]` | Customer | Change an item's quantity |
 | `DELETE` | `/api/cart/items/[productId]` | Customer | Remove an item from the cart |
-| `GET` | `/api/orders` | Customer or Admin | List own orders, or all placed orders for an admin; supports status and pagination |
+| `GET` | `/api/orders` | Customer, Admin or Rider | List own orders, all placed orders for an admin, or available and assigned orders for a rider; supports status and pagination |
 | `POST` | `/api/orders` | Customer | Place the current cart as an order |
-| `GET` | `/api/orders/[id]` | Owner or Admin | Read an order after ownership authorization |
-| `PATCH` | `/api/orders/[id]` | Owning Customer or assigned Rider | Cancel an own PENDING order or change an assigned order's status |
+| `GET` | `/api/orders/[id]` | Owner, Admin or eligible Rider | Read an owned order; riders may read their own orders and unassigned PENDING orders |
+| `PATCH` | `/api/orders/[id]` | Customer or Rider | Cancel an own PENDING order, claim an available order, or advance/cancel an order assigned to the rider |
+| `GET` | `/api/rider/me` | Rider | Read the signed-in rider's name and `totalOrders` |
 | `GET`, `POST` | `/api/auth/[...nextauth]` | Auth.js | Auth.js route handlers |
 | `GET` | `/api/admin/stats` | Admin | Read admin dashboard statistics |
 

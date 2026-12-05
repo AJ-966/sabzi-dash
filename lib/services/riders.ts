@@ -28,6 +28,13 @@ export async function listRiders() {
   });
 }
 
+export async function getRiderMe(id: string) {
+  return prisma.rider.findUnique({
+    where: { id },
+    select: { name: true, totalOrders: true },
+  });
+}
+
 export async function listTopRiders(limit: number) {
   return prisma.rider.findMany({
     orderBy: [{ totalOrders: "desc" }, { createdAt: "asc" }],

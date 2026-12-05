@@ -101,6 +101,11 @@ export const updateOrderStatusSchema = z.object({
   status: orderStatusSchema,
 });
 
+export const riderAdvanceOrderSchema = z.object({
+  orderId: objectIdSchema,
+  nextStatus: z.enum(["OUT_FOR_DELIVERY", "DELIVERED"]),
+});
+
 const emailSchema = z
   .string()
   .trim()
