@@ -9,7 +9,7 @@
 | Member A | Amani Jumalom, 24i-2137 |
 | Member B | Aqsa Noor Amin, 24i-2010 |
 | Repository | [AJ-966/sabzi-dash](https://github.com/AJ-966/sabzi-dash) |
-| Video | |
+| Vercel Deployment | [sabzi-dash-app](https://sabzi-dash-app.vercel.app/) |
 
 ## About
 
@@ -212,5 +212,5 @@ types/          Shared TypeScript types
 
 | Member | Git history | Contributions |
 |---|---|---|
-| A: Amani Jumalom (24i-2137) | Initial setup, shared storefront components, catalogue and shop features, README updates (authored as `AJ`) | Project setup, Night Market theme, mock data and types, product illustrations, home/about/shop/product/category pages, shared components and layout |
-| B: Aqsa Noor Amin (24i-2010) | Team details, cart feature and checkout feature (authored as `Aqsa Noor` / `aqsa-y`) | Cart state and page, navbar count, checkout validation and confirmation, responsive polish and final README |
+| Amani Jumalom (24i-2137) | Initial setup, shared storefront components, catalogue and shop features, README updates (authored as `AJ`) | Project setup, Night Market theme, mock data and types, product illustrations, home/about/shop/product/category pages, shared components and layout, ERD |
+| Aqsa Noor Amin (24i-2010) | Team details, cart feature and checkout feature (authored as `Aqsa Noor` / `aqsa-y`) | Cart state and page, navbar count, checkout validation and confirmation, responsive polish and final README, backend development with MongoDB and Prisma |
